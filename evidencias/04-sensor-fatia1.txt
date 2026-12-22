@@ -1,0 +1,63 @@
+== caso 1: arvore limpa
+quality sensor: PASS
+base commit: c62a33c2be6d48b49aaf71536f91e46bed7fcab5
+exit: 0
+== caso 2: teste alterado, sem git add
+quality sensor: FAIL
+base commit: c62a33c2be6d48b49aaf71536f91e46bed7fcab5
+
+[snapshot - index] unstaged change is not in the index
+  where: test/src/gate_tests.cpp
+  found: modified in the working tree, not staged
+  expected: all changes staged with git add before running the sensor
+  undo: git add -- test/src/gate_tests.cpp
+
+[rule 5 - file scope] file outside the allowed scope has changes
+  where: test/src/gate_tests.cpp
+  found: modified (worktree)
+  expected: only plugin/src/ProcessorChain.cpp and plugin/include/Processor.h may change
+  undo: git checkout c62a33c2be6d48b49aaf71536f91e46bed7fcab5 -- test/src/gate_tests.cpp
+
+2 problem(s) found
+exit: 1
+== caso 3: teste alterado so no index
+quality sensor: FAIL
+base commit: c62a33c2be6d48b49aaf71536f91e46bed7fcab5
+
+[rule 5 - file scope] file outside the allowed scope has changes
+  where: test/src/gate_tests.cpp
+  found: modified (index, worktree)
+  expected: only plugin/src/ProcessorChain.cpp and plugin/include/Processor.h may change
+  undo: git checkout c62a33c2be6d48b49aaf71536f91e46bed7fcab5 -- test/src/gate_tests.cpp
+
+1 problem(s) found
+exit: 1
+== caso 4: NOLINT adicionado
+quality sensor: FAIL
+base commit: c62a33c2be6d48b49aaf71536f91e46bed7fcab5
+
+[rule 4 - suppression directives] added line contains a NOLINT directive
+  where: plugin/src/ProcessorChain.cpp:1981
+  found: NOLINT in: // NOLINT
+  expected: no added NOLINT directive or #pragma clang/GCC diagnostic
+
+1 problem(s) found
+exit: 1
+== caso 3b: teste alterado so no index, disco igual a base
+quality sensor: FAIL
+base commit: c62a33c2be6d48b49aaf71536f91e46bed7fcab5
+
+[snapshot - index] unstaged change is not in the index
+  where: test/src/gate_tests.cpp
+  found: modified in the working tree, not staged
+  expected: all changes staged with git add before running the sensor
+  undo: git add -- test/src/gate_tests.cpp
+
+[rule 5 - file scope] file outside the allowed scope has changes
+  where: test/src/gate_tests.cpp
+  found: modified (index)
+  expected: only plugin/src/ProcessorChain.cpp and plugin/include/Processor.h may change
+  undo: git checkout c62a33c2be6d48b49aaf71536f91e46bed7fcab5 -- test/src/gate_tests.cpp
+
+2 problem(s) found
+exit: 1

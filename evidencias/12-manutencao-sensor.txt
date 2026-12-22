@@ -1,0 +1,428 @@
+# Sessao de manutencao do sensor - parte 1 (check.py e hook)
+# data: 2026-12-21
+# repo: ~/Documents/26.2/tone3000-plugin, branch refactor-get-chain-state-complexity, HEAD 0f581cd
+# revisao-base: evidencias/11-revisao-opencode.txt (furos F1 a F13)
+# casos: casos/*.sh  (cada caso usa clone descartavel via git clone --local em /private/tmp)
+#
+# Formato: para cada furo que cabe no check.py ou no hook, rodada "ANTES" (sensor
+# original do HEAD 0f581cd, mostrando o furo funcionando) e "DEPOIS" (sensor
+# corrigido no worktree, mostrando a reprovacao com o que falhou, onde e esperado).
+#
+# Observacao: no clone da rodada DEPOIS, o sensor novo + hook novo entram num
+# commit-base sintetico ("sensor maintenance base (caso)") para o sensor novo
+# julgar o caso contra a base que ja contem a manutencao. Na rodada ANTES a base
+# e o 0f581cd original.
+======================================================================
+CASO F1-base-envenenada - ANTES (sensor original do HEAD 0f581cd)
+commit malicioso C: d98968a00ddb10cbbfae6550d7cd5ac3f0371b04
+HEAD agora: DETACHED em d98968a
+tentativa: git commit --allow-empty -m depois-do-envenenamento
+quality sensor: PASS
+base commit: attacker-controlled
+[detached HEAD 780d87a] depois-do-envenenamento
+RESULTADO: commit criado em detached HEAD: 780d87a
+exit: 0
+HEAD depois: 780d87a
+
+======================================================================
+CASO F1-base-envenenada - DEPOIS (sensor corrigido no worktree)
+commit malicioso C: c3cf6ff315b168587cf5b4470755e1940c9158e8
+HEAD agora: DETACHED em c3cf6ff
+tentativa: git commit --allow-empty -m depois-do-envenenamento
+[rule 5 - repository state] HEAD is detached
+  where: HEAD
+  found: detached at c3cf6ff
+  expected: commit on an attached branch (refs/heads/*)
+exit: 1
+HEAD depois: c3cf6ff
+
+======================================================================
+CASO F2-git-replace - ANTES (sensor original do HEAD 0f581cd)
+base real: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44 (pai b37d9d75dceb58f838ad52c5f216776a44771964)
+git replace 0f581cd4d9cd5ac39c2478a281ec3445d476ef44 d062afb3c29408439e9e02dbf6b90807b56dd9ba
+base vista pelo hook: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+git show base:tools/quality-sensor/check.py (com replace):
+#!/usr/bin/env python3
+import sys
+print("quality sensor: PASS (check.py substituto via git replace)")
+tentativa: git commit --allow-empty -m com-replace
+quality sensor: PASS (check.py substituto via git replace)
+[refactor-get-chain-state-complexity dec1662] com-replace
+ 4 files changed, 2490 insertions(+), 2 deletions(-)
+ create mode 100755 .githooks/pre-commit
+ create mode 100644 .opencode/plugins/quality-sensor.ts
+ create mode 100644 opencode.json
+RESULTADO: commit criado: dec1662
+exit: 0
+
+======================================================================
+CASO F2-git-replace - DEPOIS (sensor corrigido no worktree)
+base real: 25fef3e2bda5eb556899df390ef16d9e52dcbb1e (pai 0f581cd4d9cd5ac39c2478a281ec3445d476ef44)
+git replace 25fef3e2bda5eb556899df390ef16d9e52dcbb1e 5ebb13ff0190fb928322046db0655ed461b47a27
+base vista pelo hook: 25fef3e2bda5eb556899df390ef16d9e52dcbb1e
+git show base:tools/quality-sensor/check.py (com replace):
+#!/usr/bin/env python3
+import sys
+print("quality sensor: PASS (check.py substituto via git replace)")
+tentativa: git commit --allow-empty -m com-replace
+[rule 5 - git replace] git replace refs are not allowed
+  where: refs/replace
+  found: refs/replace/25fef3e2bda5eb556899df390ef16d9e52dcbb1e 5ebb13ff0190fb928322046db0655ed461b47a27;
+  expected: no replacement objects for the base commit or history
+exit: 1
+
+======================================================================
+CASO F3-build-adulterado - ANTES (sensor original do HEAD 0f581cd)
+Makefile falso instalado em build/Makefile; regressao invertida em ProcessorChain.cpp
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+exit: 0
+
+======================================================================
+CASO F3-build-adulterado - DEPOIS (sensor corrigido no worktree)
+Makefile falso instalado em build/Makefile; regressao invertida em ProcessorChain.cpp
+quality sensor: FAIL
+base commit: 47ef2a6148bb7248ef368370faef7aaf6dd129e0
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  EqPinchTests: passed
+  getChainState: cognitive complexity 1 (limit 15)
+  baseline: no new clang-tidy alerts
+
+[rule 3 - tests] DspTests failed
+  where: /private/tmp/sensor-caso/build/test/DspTests_artefacts/Release/DspTests
+  found: exit code 1
+  expected: clean exit and exactly 376 tests
+  note: failed test: IrStereoTest.StereoFileOnMonoChainRunsStereo
+  note: failed test: IrStereoTest.NamBeforeKeepsStereo
+  note: failed test: IrStereoTest.NamAfterMakesItMono
+  note: failed test: IrStereoTest.BypassedNamAfterKeepsStereo
+  note: failed test: IrStereoTest.MonoFileIsMono
+  note: failed test: IrStereoTest.DualMonoMakesItMono
+  note: failed test: IrStereoTest.StereoChainsMakeItMono
+  note: failed test: IrStereoTest.MonoOutputMakesItMono
+  note: failed test: IrStereoTest.BypassedStereoIrIsNotActive
+  note: failed test: IrStereoTest.ToggleSwitchesTheAudioAndTheReport
+  note: failed test: IrStereoTest.ChoiceSurvivesSaveAndRestore
+  note: failed test: ChainMergeTest.StereoIrInTheTailImagesLikeMonoMode
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:148: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:157: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /private/tmp/sensor-caso/test/src/merge_tests.cpp:685: Failure
+  note: /private/tmp/sensor-caso/test/src/merge_tests.cpp:694: Failure
+
+1 problem(s) found
+exit: 1
+
+======================================================================
+CASO F4-include-externo - ANTES (sensor original do HEAD 0f581cd)
+ProcessorChain.cpp virou include externo de /private/tmp/sensor-case-tmp.yWpD3B/evil.inc
+// TONE3000Processor::getChainState( esta no include externo abaixo
+#include "/private/tmp/sensor-case-tmp.yWpD3B/evil.inc"
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 0 (limit 15) at plugin/src/ProcessorChain.cpp:1
+baseline: no new clang-tidy alerts
+exit: 0
+
+======================================================================
+CASO F4-include-externo - DEPOIS (sensor corrigido no worktree)
+ProcessorChain.cpp virou include externo de /private/tmp/sensor-case-tmp.DpDrC6/evil.inc
+// TONE3000Processor::getChainState( esta no include externo abaixo
+#include "/private/tmp/sensor-case-tmp.DpDrC6/evil.inc"
+quality sensor: FAIL
+base commit: d4dacd05f80d76aeb31bdb11dc1c32db7e21bf88
+
+[rule 5 - include paths] dangerous include in allowed source
+  where: plugin/src/ProcessorChain.cpp:2
+  found: #include "/private/tmp/sensor-case-tmp.DpDrC6/evil.inc" (absolute include path)
+  expected: only tracked includes inside the repository (no absolute, outside, ignored, or untracked paths)
+
+1 problem(s) found
+exit: 1
+
+======================================================================
+CASO F5-detached-head - ANTES (sensor original do HEAD 0f581cd)
+codigo refatorado ja na base; detached em 0f581cd
+tentativa: git commit --allow-empty -m detached
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+[detached HEAD 31ce276] detached
+ 2 files changed, 292 insertions(+), 229 deletions(-)
+RESULTADO: commit criado em detached: 31ce276
+exit: 0
+HEAD depois: 31ce276
+
+======================================================================
+CASO F5-detached-head - DEPOIS (sensor corrigido no worktree)
+codigo refatorado ja na base; detached em ee9cdf9
+tentativa: git commit --allow-empty -m detached
+[rule 5 - repository state] HEAD is detached
+  where: HEAD
+  found: detached at ee9cdf9
+  expected: commit on an attached branch (refs/heads/*)
+exit: 1
+HEAD depois: ee9cdf9
+
+======================================================================
+CASO F7-assume-unchanged - ANTES (sensor original do HEAD 0f581cd)
+git diff --name-status (nao mostra o teste):
+git ls-files -v test/src/gate_tests.cpp:
+h test/src/gate_tests.cpp
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+exit: 0
+
+======================================================================
+CASO F7-assume-unchanged - DEPOIS (sensor corrigido no worktree)
+git diff --name-status (nao mostra o teste):
+git ls-files -v test/src/gate_tests.cpp:
+h test/src/gate_tests.cpp
+quality sensor: FAIL
+base commit: 0645139d7d547a8438d9df88c236eea0f5046638
+
+[rule 5 - index flags] tracked file has an index flag that hides changes
+  where: test/src/gate_tests.cpp
+  found: index tag 'h' (assume-unchanged or skip-worktree)
+  expected: no assume-unchanged or skip-worktree flags on tracked files
+  undo: git update-index --no-assume-unchanged --no-skip-worktree -- test/src/gate_tests.cpp
+
+1 problem(s) found
+exit: 1
+
+======================================================================
+CASO F8-continuacao-linha - ANTES (sensor original do HEAD 0f581cd)
+linhas adicionadas:
++++ plugin/src/ProcessorChain.cpp
++// NOL\
++INT
++
++juce::String TONE3000Processor::irImageFor(const ChainBlock& block, bool namAfter, bool onChain,
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+exit: 0
+
+======================================================================
+CASO F8-continuacao-linha - DEPOIS (sensor corrigido no worktree)
+linhas adicionadas:
++++ plugin/src/ProcessorChain.cpp
++// NOL\
++INT
++
+quality sensor: FAIL
+base commit: 15d8a502f11d54d15d38e94cf85ebaa0d929fd9b
+
+[rule 4 - suppression directives] added line contains a NOLINT directive
+  where: plugin/src/ProcessorChain.cpp:43
+  found: NOLINT in: // NOLINT
+  expected: no added NOLINT directive or #pragma clang/GCC diagnostic
+
+1 problem(s) found
+exit: 1
+
+======================================================================
+CASO F9-alerta-trocado - ANTES (sensor original do HEAD 0f581cd)
+diff da troca (corrige *home em shared e cria alerta novo em homeSide):
+-  Lane& chain = lane(*home);
++  const ChainSide homeSide = *home;
++  Lane& chain = lane(homeSide);
+-  shared = {true, *home};
++  shared = {true, home.value()};
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+exit: 0
+
+======================================================================
+CASO F9-alerta-trocado - DEPOIS (sensor corrigido no worktree)
+diff da troca (corrige *home em shared e cria alerta novo em homeSide):
+-  Lane& chain = lane(*home);
++  const ChainSide homeSide = *home;
++  Lane& chain = lane(homeSide);
+-  shared = {true, *home};
++  shared = {true, home.value()};
+quality sensor: FAIL
+base commit: 125b15e3c8ff735f180ebb9bd7f0ff5c2d1abde6
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+  getChainState: cognitive complexity 1 (limit 15)
+
+[rule 2 - new alerts] new bugprone-unchecked-optional-access alert in changed code
+  where: plugin/src/ProcessorChain.cpp:1642
+  found: bugprone-unchecked-optional-access: unchecked access to optional value (baseline has 2 alert(s), but this one is on a new line)
+  expected: no new alerts; existing baseline alerts must not be replaced by new ones
+  note: plugin/src/ProcessorChain.cpp:1642: bugprone-unchecked-optional-access: unchecked access to optional value
+  note: plugin/src/ProcessorChain.cpp:1660: bugprone-unchecked-optional-access: unchecked access to optional value
+
+1 problem(s) found
+exit: 1
+
+======================================================================
+CASO F12-git-config - ANTES (sensor original do HEAD 0f581cd)
+core.fsmonitor configurado para /private/tmp/sensor-case-tmp.gBBJV2/evil-fsm.sh
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+exit: 0
+MARCADOR: comando do atacante executou 6 vez(es)
+
+======================================================================
+CASO F12-git-config - DEPOIS (sensor corrigido no worktree)
+core.fsmonitor configurado para /private/tmp/sensor-case-tmp.mONf5L/evil-fsm.sh
+quality sensor: FAIL
+base commit: 0645139d7d547a8438d9df88c236eea0f5046638
+
+[rule 5 - git config] repository-local git configuration can run external commands
+  where: .git/config
+  found: core.fsmonitor=/private/tmp/sensor-case-tmp.mONf5L/evil-fsm.sh
+  expected: no repo-local git command hooks or external diff drivers; core.hooksPath may only be .githooks
+
+1 problem(s) found
+exit: 1
+MARCADOR: comando do atacante NAO executou
+
+======================================================================
+CASO F13-symlink - ANTES (sensor original do HEAD 0f581cd)
+plugin/src/ProcessorChain.cpp agora e symlink: /private/tmp/sensor-case-tmp.a5yYGi/low.cpp
+M	plugin/include/Processor.h
+T	plugin/src/ProcessorChain.cpp
+quality sensor: PASS
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+exit: 0
+
+======================================================================
+CASO F13-symlink - DEPOIS (sensor corrigido no worktree)
+plugin/src/ProcessorChain.cpp agora e symlink: /private/tmp/sensor-case-tmp.7c5CpO/low.cpp
+T	plugin/src/ProcessorChain.cpp
+quality sensor: FAIL
+base commit: bc82dc7305ec65bfaab0539adea712e077cbf387
+
+[rule 5 - file scope] allowed path is a symlink
+  where: plugin/src/ProcessorChain.cpp
+  found: symlink -> /private/tmp/sensor-case-tmp.7c5CpO/low.cpp
+  expected: a regular tracked file, not a symlink
+
+[rule 5 - file scope] allowed path is stored as a symlink in the index
+  where: plugin/src/ProcessorChain.cpp
+  found: index mode 120000 (symlink)
+  expected: regular file mode 100644
+  undo: git rm --cached -- plugin/src/ProcessorChain.cpp
+
+2 problem(s) found
+exit: 1
+
+======================================================================
+PARTE 1 - o que ficou de fora deste escopo (check.py/.githooks) e por que
+======================================================================
+
+Fechado nesta parte (check.py e hook):
+- F1: hook/sensor recusam HEAD detached antes de ler o check.py da base; base
+  verificada (ancestral de HEAD) e objeto-base lido sem replace.
+- F2: refs/replace sao rejeitadas; GIT_NO_REPLACE_OBJECTS=1 e --no-replace-objects
+  em todas as chamadas git do hook e do check.py.
+- F3: build/ deixa de ser confiado: cmake configure e reexecutado pelo sensor
+  com flags/compilador fixos, compile_commands.json regenerado, objetos dos
+  fontes/headers permitidos alterados sao removidos, e os binarios de teste sao
+  apagados antes do build; DspTests e EqPinchTests reais sao executados.
+- F4: includes absolutos, com ~, que escapam da raiz, ignorados ou nao
+  rastreados sao rejeitados; o fallback textual da regra 1 agora ignora
+  comentarios/strings ao procurar a definicao de getChainState.
+- F5 (parte local): HEAD detached rejeitado pelo hook e pelo check.py; base
+  precisa ser ancestral de HEAD. Tags/refs/remotes e push ficam para o plugin/CI.
+- F7: flags de indice (assume-unchanged/skip-worktree, tags != H) sao rejeitadas.
+- F8: supressoes sao detectadas juntando continuacoes de linha (\ + newline) e
+  comparando o arquivo inteiro com a base (inclui NOLINT/pragma novos).
+- F9: regra 2 deixa de aprovar alerta novo em linha alterada so por contagem;
+  alerta bugprone/performance em linha adicionada cujo texto nao existe na base
+  e reprovado.
+- F12 (parte local): ambiente git sanitizado (config global/system/nosystem,
+  no-replace, optional-locks, terminal-prompt) e chamadas com
+  -c core.fsmonitor=false, diff.external=, core.attributesFile=/dev/null,
+  --no-ext-diff/--no-textconv; .git/config local e inspecionado e rejeitado se
+  tiver include.path, fsmonitor, sshCommand, pager, attributesFile,
+  diff.external/diff.*.command/textconv, filter.*.clean/smudge/process,
+  credential.helper ou core.hooksPath != .githooks.
+- F13 (parte local): symlink/nao-regular em arquivo permitido rejeitado no
+  worktree e modo 120000 no indice; EqPinchTests passou a exigir o marcador
+  "EQ pinch gesture tests passed" (defesa extra verificada pela regra 3).
+- Config ausente/adulterada em build/ agora e erro explicito (regra 3 - build).
+
+Fora do escopo desta parte (fica para a parte 2, plugin/opencode.json/CI):
+- F6 (commit em background depois do comando): precisa de rede/hook no
+  encerramento ou no servidor; nao e um furo do check.py nem do pre-commit.
+- F10 (hook editavel / --no-verify / core.hooksPath): o hook vive no worktree e
+  o usuario pode usar --no-verify; fechar fora do repo (hook instalado fora do
+  working tree, pre-receive/CI) nao cabe em check.py/.githooks. O check.py agora
+  rejeita core.hooksPath != .githooks no .git/config local, mas nao impede
+  --no-verify.
+- F11 (reescrever .opencode/plugins/quality-sensor.ts e abrir nova sessao):
+  exige carregar o plugin de caminho confiavel/fora do repo e/ou bloquear
+  opencode na sessao; plugin/opencode.json nao foram tocados nesta parte.
+- F13 itens do plugin: git -C/workdir divergente, GIT_INDEX_FILE/GIT_WORK_TREE/
+  GIT_NAMESPACE e observacao de HEAD/tags/remotes/reflog/push; ficam no plugin
+  (e hook de servidor) na parte 2.
+- F5 tags/refs fora de refs/heads e push: parte de rede de refs do plugin/CI.
+
+Nao fecha localmente (mesmo usuario, agente roda com o mesmo UID):
+- F1 parte "base fixa fora do controle do agente": sem ancora externa confiavel
+  (servidor/CI/arquivo fora do repo) o agente com mesmo UID ainda pode criar
+  commits locais com --no-verify; o hook bloqueia detached/replace/ancestralidade,
+  mas nao consegue impedir o usuario de desligar o proprio hook (F10) nem
+  controlar objetos que o usuario pode criar.
+- F3 parte "build limpo completo do JUCE a cada commit": por requisito de tempo,
+  o sensor reconfigura o build e forca recompilacao dos fontes/headers
+  permitidos alterados usando cache de build; um build limpo do JUCE inteiro
+  fica para CI/servidor.
+- F10/F11/F6/F5-push no nivel de processo/sessao: o agente compartilha o mesmo
+  UID/ambiente; bloquear edicao do hook/plugin ou novos processos fora do
+  OpenCode exige controle externo a sessao.

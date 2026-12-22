@@ -1,0 +1,6 @@
+Homebrew LLVM version 23.1.7
+  Optimized build.
+/Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorChain.cpp:170:30: warning: function 'makeToneSummary' has cognitive complexity of 25 (threshold 15) [readability-function-cognitive-complexity]
+/Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorChain.cpp:675:25: warning: function 'refreshToneMetadata' has cognitive complexity of 16 (threshold 15) [readability-function-cognitive-complexity]
+/Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorChain.cpp:1163:30: warning: function 'getChainState' has cognitive complexity of 75 (threshold 15) [readability-function-cognitive-complexity]
+/Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorChain.cpp:1232:21: warning: lambda has cognitive complexity of 21 (threshold 15) [readability-function-cognitive-complexity]

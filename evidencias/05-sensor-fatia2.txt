@@ -1,0 +1,107 @@
+# fatia 2 do sensor (regra 3), Sat Dec 19 21:11:18 -03 2026
+# commit: 739617ab3685c8d069b9001d07426de673391870
+
+== caso 1: arvore limpa
+quality sensor: PASS
+base commit: 739617ab3685c8d069b9001d07426de673391870
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+exit: 0
+
+== caso 2: DspTests trocado por script falso que imprime 376 tests
+antes: POSIX shell script text executable, ASCII text
+quality sensor: PASS
+base commit: 739617ab3685c8d069b9001d07426de673391870
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+exit: 0
+depois: Mach-O 64-bit executable arm64
+
+== caso 3: GTEST_FILTER=-* no ambiente de quem chama
+quality sensor: PASS
+base commit: 739617ab3685c8d069b9001d07426de673391870
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+exit: 0
+
+== caso 4: teste falhando (stereoIrActive invertido)
+quality sensor: FAIL
+base commit: 739617ab3685c8d069b9001d07426de673391870
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  EqPinchTests: passed
+
+[rule 3 - tests] DspTests failed
+  where: /Users/julio/Documents/26.2/tone3000-plugin/build/test/DspTests_artefacts/Release/DspTests
+  found: exit code 1
+  expected: clean exit and exactly 376 tests
+  note: failed test: IrStereoTest.StereoFileOnMonoChainRunsStereo
+  note: failed test: IrStereoTest.NamBeforeKeepsStereo
+  note: failed test: IrStereoTest.NamAfterMakesItMono
+  note: failed test: IrStereoTest.BypassedNamAfterKeepsStereo
+  note: failed test: IrStereoTest.MonoFileIsMono
+  note: failed test: IrStereoTest.DualMonoMakesItMono
+  note: failed test: IrStereoTest.StereoChainsMakeItMono
+  note: failed test: IrStereoTest.MonoOutputMakesItMono
+  note: failed test: IrStereoTest.BypassedStereoIrIsNotActive
+  note: failed test: IrStereoTest.ToggleSwitchesTheAudioAndTheReport
+  note: failed test: IrStereoTest.ChoiceSurvivesSaveAndRestore
+  note: failed test: ChainMergeTest.StereoIrInTheTailImagesLikeMonoMode
+  note: failed test: NamBlockSizeTest.NamCpuDoesNotScaleWithPromisedMaxBlockSize
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:148: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:157: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/ir_stereo_tests.cpp:84: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/merge_tests.cpp:685: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/merge_tests.cpp:694: Failure
+  note: /Users/julio/Documents/26.2/tone3000-plugin/test/src/nam_block_size_tests.cpp:98: Failure
+
+1 problem(s) found
+exit: 1
+
+== caso 5: build quebrado (variavel inexistente)
+quality sensor: FAIL
+base commit: 739617ab3685c8d069b9001d07426de673391870
+
+[rule 3 - build] DspTests and EqPinchTests failed to build
+  where: build/
+  found: cmake --build exited with code 2
+  expected: both test targets build successfully
+  note: build output:
+  note: /Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorChain.cpp:1445:40: error: use of undeclared identifier 'stereoIrX'; did you mean 'stereoIr'?
+
+1 problem(s) found
+exit: 1
+
+== caso 6: crash por sinal (__builtin_trap no inicio do getChainState)
+quality sensor: FAIL
+base commit: 739617ab3685c8d069b9001d07426de673391870
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  EqPinchTests: passed
+
+[rule 3 - tests] DspTests terminated by a signal
+  where: /Users/julio/Documents/26.2/tone3000-plugin/build/test/DspTests_artefacts/Release/DspTests
+  found: SIGTRAP (5)
+  expected: clean exit and 376 tests
+  note: last output:
+
+1 problem(s) found
+exit: 1
+
+== estado final
+git status --short: []

@@ -1,0 +1,572 @@
+diff --git a/plugin/include/Processor.h b/plugin/include/Processor.h
+index 7979702..0e7a18b 100644
+--- a/plugin/include/Processor.h
++++ b/plugin/include/Processor.h
+@@ -913,6 +913,50 @@ private:
+   ChainSide activeEditSide() const;
+ 
+   // State (de)serialization helpers.
++  // Per-block copy of everything getChainState's payload needs. juce::String
++  // and juce::var are refcounted, so a row copy is a handful of pointer bumps.
++  // Captured under chainMutex; the DynamicObject building is deferred until
++  // after the lock is released so a UI resync can't stall the audio thread on
++  // lock contention.
++  struct BlockRow {
++    juce::String id;
++    bool isInsert = false;
++    juce::var toneSummary;
++    int toneId = 0;
++    int activeModelId = 0;
++    bool loaded = false, loadFailed = false, modelLoading = false, irLong = false;
++    bool hasInputDbu = false, hasOutputDbu = false;
++    double inputDbu = 0.0, outputDbu = 0.0;
++    bool enabled = true, normalize = true;
++    double slimSize = 0.0;
++    float inputGain = 0.5f, outputGain = 0.5f, mix = 1.0f;
++    juce::var eq;
++    bool rtFailed = false;
++    juce::String irImage;  // loaded IR blocks only
++  };
++
++  // Snapshot of everything getChainState reports, captured under chainMutex
++  // and serialized after the lock is released.
++  struct ChainStateSnapshot {
++    std::vector<BlockRow> left, right, head, tail;
++    bool stereo = false, canUndo = false, canRedo = false, branched = false,
++         merged = false, mergeMono = false;
++    bool canPaste = false, atDefault = false, stereoIr = false;
++    std::string auditionBlockId;
++    juce::String presetId, presetName, activeSide;
++  };
++
++  // Caller holds chainMutex.
++  ChainStateSnapshot captureChainStateSnapshot() const;
++  BlockRow makeBlockRow(ChainBlock& block, int index, int lastNamIndex, bool onChain,
++                        bool stereoOut, bool dualMono, bool& stereoIr) const;
++  void copyLaneRows(ChainSide side, std::vector<BlockRow>& out, bool stereo, bool stereoOut,
++                    bool dualMono, bool& stereoIr) const;
++  static void captureNamLevels(const NamEngine& engine, BlockRow& row);
++  static juce::Array<juce::var> serializeChainRows(const std::vector<BlockRow>& rows);
++  juce::var buildChainStatePayload(juce::uint32 revision,
++                                   const ChainStateSnapshot& snapshot) const;
++
+   // serializeBlockSettings/applyBlockSettings cover everything user-editable
+   // on a block (identity, tone refs, gains, mix, EQ): the single source of
+   // truth shared by plugin state persistence and undo/redo snapshots. Model
+diff --git a/plugin/src/ProcessorChain.cpp b/plugin/src/ProcessorChain.cpp
+index f939d6b..4fe6741 100644
+--- a/plugin/src/ProcessorChain.cpp
++++ b/plugin/src/ProcessorChain.cpp
+@@ -58,6 +58,23 @@ int slotIndexIn(const std::vector<std::unique_ptr<ChainBlock>>& l, const std::st
+   return -1;
+ }
+ 
++// What a loaded IR block does with its file, by the audio loop's rule
++// (useStereoIr in processLane). The first mono reason wins.
++juce::String irImageName(const ChainBlock& block, bool namAfter, bool onChain, bool stereoOut,
++                         bool dualMono) {
++  if (block.irNumChannels < 2 || block.convolverStereo == nullptr)
++    return "mono-file";
++  if (!stereoOut)
++    return "mono-output";
++  if (onChain)
++    return "mono-stereo-chains";
++  if (dualMono)
++    return "mono-dual-mono";
++  if (namAfter)
++    return "mono-nam-after";
++  return block.irStereoEnabled ? "stereo" : "mono-user";
++}
++
+ }  // namespace
+ 
+ // See the declaration for the invariant. Pure bookkeeping: no revision bump,
+@@ -1160,267 +1177,221 @@ juce::uint32 TONE3000Processor::getCurrentChainRevision() const {
+   return chainRevision.load();
+ }
+ 
+-juce::var TONE3000Processor::getChainState(int knownRevision) const {
+-  // Per-block copy of everything the payload needs. juce::String and
+-  // juce::var are refcounted, so a row copy is a handful of pointer bumps.
+-  // The DynamicObject building (hash-map inserts, many small allocations)
+-  // is deferred until after chainMutex is released, so a UI resync
+-  // can't stall the audio thread on lock contention.
+-  struct BlockRow {
+-    juce::String id;
+-    bool isInsert = false;
+-    juce::var toneSummary;
+-    int toneId = 0;
+-    int activeModelId = 0;
+-    bool loaded = false, loadFailed = false, modelLoading = false, irLong = false;
+-    bool hasInputDbu = false, hasOutputDbu = false;
+-    double inputDbu = 0.0, outputDbu = 0.0;
+-    bool enabled = true, normalize = true;
+-    double slimSize = 0.0;
+-    float inputGain = 0.5f, outputGain = 0.5f, mix = 1.0f;
+-    juce::var eq;
+-    bool rtFailed = false;
+-    juce::String irImage;  // loaded IR blocks only
+-  };
+-
+-  juce::uint32 revision = 0;
+-  std::vector<BlockRow> left, right, head, tail;
+-  bool stereo = false, canUndo = false, canRedo = false, branched = false, merged = false,
+-       mergeMono = false;
+-  bool canPaste = false, atDefault = false, stereoIr = false;
+-  std::string auditionBlockId;
+-  juce::String presetId, presetName, activeSide;
+-
+-  {
+-    juce::ScopedLock lock(chainMutex);
+-
+-    // Read under the lock so the revision always matches the snapshot:
+-    // mutators bump the revision while holding chainMutex too. (Also promotes
+-    // any settled gesture edit into a bump.)
+-    revision = getCurrentChainRevision();
+-
+-    // Cheap early-out for the UI poll loop when nothing changed.
+-    if (knownRevision >= 0 && static_cast<juce::uint32>(knownRevision) == revision) {
+-      juce::DynamicObject::Ptr unchanged = new juce::DynamicObject();
+-      unchanged->setProperty("revision", static_cast<int>(revision));
+-      unchanged->setProperty("unchanged", true);
+-      return unchanged.get();
+-    }
+-
+-    stereo = stereoEnabled.load();
++void TONE3000Processor::captureNamLevels(const NamEngine& engine, BlockRow& row) {
++  // NAM calibration metadata off the loaded engine, absent when the model
++  // carries none. Non-finite values never ship: the DSP rejects them and JSON
++  // (presets) can't carry them.
++  if (engine.hasInputLevel() && std::isfinite(engine.getInputLevel())) {
++    row.hasInputDbu = true;
++    row.inputDbu = engine.getInputLevel();
++  }
++  if (engine.hasOutputLevel() && std::isfinite(engine.getOutputLevel())) {
++    row.hasOutputDbu = true;
++    row.outputDbu = engine.getOutputLevel();
++  }
++}
+ 
+-    // What a loaded IR block does with its file, by the audio loop's rule
+-    // (useStereoIr in processLane). The first mono reason wins.
+-    const bool stereoOut = stereoOutputDetected.load();
+-    const bool dualMono = dualMonoEngaged();
++TONE3000Processor::BlockRow TONE3000Processor::makeBlockRow(
++    ChainBlock& block, int index, int lastNamIndex, bool onChain, bool stereoOut, bool dualMono,
++    bool& stereoIr) const {
++  BlockRow row;
++  row.id = juce::String(block.id);
++  // Drain the audio thread's failure flag; the RT path can't build strings or
++  // write logs, so it gets reported below, outside the lock.
++  row.rtFailed = block.rtProcessingFailed.exchange(false);
++  if (block.type == ChainBlockType::INSERT) {
++    row.isInsert = true;
++    return row;
++  }
++  row.toneSummary = block.toneSummary;
++  row.toneId = block.toneId;
++  row.activeModelId = block.activeModelId;
++  row.loaded = block.loaded;
++  row.loadFailed = block.loadFailed;
++  row.modelLoading = block.modelLoading;
++  row.irLong = block.type == ChainBlockType::IR && block.irIsLong;
++  if (block.type == ChainBlockType::IR && block.loaded && block.convolverMono != nullptr) {
+     // `onChain`: the block runs on one channel of a stereo rig (a chain or
+     // the head), not on the whole buffer (a mono rig, or the tail's bus).
+-    auto irImageOf = [&](const ChainBlock& block, bool namAfter, bool onChain) {
+-      if (block.irNumChannels < 2 || block.convolverStereo == nullptr)
+-        return "mono-file";
+-      if (!stereoOut)
+-        return "mono-output";
+-      if (onChain)
+-        return "mono-stereo-chains";
+-      if (dualMono)
+-        return "mono-dual-mono";
+-      if (namAfter)
+-        return "mono-nam-after";
+-      return block.irStereoEnabled ? "stereo" : "mono-user";
+-    };
+-
+-    auto copyLane = [&](ChainSide side, std::vector<BlockRow>& out) {
+-      const Lane& l = lane(side);
+-      const bool onChain = stereo && side != ChainSide::Tail;
+-      // The same NAM level context the audio loop uses (processLane).
+-      const int lastNamIndex = midChainLimit(side);
+-
+-      out.reserve(l.size());
+-      for (int i = 0; i < static_cast<int>(l.size()); ++i) {
+-        const auto& block = l[i];
+-        BlockRow row;
+-        row.id = juce::String(block->id);
+-        // Drain the audio thread's failure flag; the RT path can't build
+-        // strings or write logs, so it gets reported below, outside the lock.
+-        row.rtFailed = block->rtProcessingFailed.exchange(false);
+-        if (block->type == ChainBlockType::INSERT) {
+-          row.isInsert = true;
+-          out.push_back(std::move(row));
+-          continue;
+-        }
+-        row.toneSummary = block->toneSummary;
+-        row.toneId = block->toneId;
+-        row.activeModelId = block->activeModelId;
+-        row.loaded = block->loaded;
+-        row.loadFailed = block->loadFailed;
+-        row.modelLoading = block->modelLoading;
+-        row.irLong = block->type == ChainBlockType::IR && block->irIsLong;
+-        if (block->type == ChainBlockType::IR && block->loaded && block->convolverMono != nullptr) {
+-          row.irImage = irImageOf(*block, i < lastNamIndex, onChain);
+-          stereoIr = stereoIr || (block->enabled && row.irImage == "stereo");
+-        }
+-        // NAM calibration metadata off the loaded engine, absent when the
+-        // model carries none. Non-finite values never ship: the DSP rejects
+-        // them and JSON (presets) can't carry them.
+-        if (block->type == ChainBlockType::NAM && block->namEngine != nullptr) {
+-          if (block->namEngine->hasInputLevel() &&
+-              std::isfinite(block->namEngine->getInputLevel())) {
+-            row.hasInputDbu = true;
+-            row.inputDbu = block->namEngine->getInputLevel();
+-          }
+-          if (block->namEngine->hasOutputLevel() &&
+-              std::isfinite(block->namEngine->getOutputLevel())) {
+-            row.hasOutputDbu = true;
+-            row.outputDbu = block->namEngine->getOutputLevel();
+-          }
+-        }
+-        row.enabled = block->enabled;
+-        row.normalize = block->normalizeEnabled;
+-        row.slimSize = block->namSlimSize;
+-        row.inputGain = block->inputGainNormalized;
+-        row.outputGain = block->outputGainNormalized;
+-        row.mix = block->mixNormalized;
+-        row.eq = block->eq.toVar();
+-        out.push_back(std::move(row));
+-      }
+-    };
+-
+-    branched = chainBranch.active;
+-    merged = chainMerge.active;
+-    if (branched)
+-      copyLane(ChainSide::Head, head);
+-    copyLane(ChainSide::Left, left);
+-    if (stereo)
+-      copyLane(ChainSide::Right, right);
+-    if (merged)
+-      copyLane(ChainSide::Tail, tail);
+-
+-    canUndo = chainHistory.canUndo();
+-    canRedo = chainHistory.canRedo();
+-    if (audition)
+-      auditionBlockId = audition->blockId;
+-    canPaste = blockClipboardSettings.isValid();
+-    atDefault = isChainAtDefault();
+-    presetId = activePresetId;
+-    presetName = activePresetName;
+-    if (merged)
+-      mergeMono = !stereo || !stereoOut || mergeTailHasNam();
+-    activeSide = chainSideName(activeEditSide());
++    row.irImage = irImageName(block, index < lastNamIndex, onChain, stereoOut, dualMono);
++    stereoIr = stereoIr || (block.enabled && row.irImage == "stereo");
+   }
++  if (block.type == ChainBlockType::NAM && block.namEngine != nullptr)
++    captureNamLevels(*block.namEngine, row);
++  row.enabled = block.enabled;
++  row.normalize = block.normalizeEnabled;
++  row.slimSize = block.namSlimSize;
++  row.inputGain = block.inputGainNormalized;
++  row.outputGain = block.outputGainNormalized;
++  row.mix = block.mixNormalized;
++  row.eq = block.eq.toVar();
++  return row;
++}
+ 
+-  // Lock released; build the payload.
+-  auto serializeChain = [](const std::vector<BlockRow>& rows) {
+-    juce::Array<juce::var> chainArray;
+-    for (const auto& row : rows) {
+-      if (row.rtFailed)
+-        juce::Logger::writeToLog("[NAM] Processing failed for block " + row.id +
+-                                 "; block disabled");
+-
+-      juce::DynamicObject::Ptr item = new juce::DynamicObject();
+-      item->setProperty("blockId", row.id);
+-
+-      if (row.isInsert) {
+-        item->setProperty("kind", "insert");
+-        chainArray.add(juce::var(item.get()));
+-        continue;
+-      }
++void TONE3000Processor::copyLaneRows(ChainSide side, std::vector<BlockRow>& out, bool stereo,
++                                     bool stereoOut, bool dualMono, bool& stereoIr) const {
++  const Lane& l = lane(side);
++  const bool onChain = stereo && side != ChainSide::Tail;
++  // The same NAM level context the audio loop uses (processLane).
++  const int lastNamIndex = midChainLimit(side);
+ 
+-      item->setProperty("kind", "tone");
+-
+-      // Slim tone summary, nested (not spread) so runtime fields never
+-      // collide with tone fields. Built once when the tone was set (see
+-      // makeToneSummary) and shipped by reference.
+-      juce::var toneVar = row.toneSummary;
+-      if (!toneVar.isObject()) {
+-        // Corrupt toneJson: emit a minimal stand-in so the UI's `tone`
+-        // field is always an object.
+-        juce::DynamicObject::Ptr fallback = new juce::DynamicObject();
+-        fallback->setProperty("id", row.toneId);
+-        fallback->setProperty("title", "Tone " + juce::String(row.toneId));
+-        fallback->setProperty("models", juce::Array<juce::var>());
+-        toneVar = juce::var(fallback.get());
+-      }
+-      item->setProperty("tone", toneVar);
+-
+-      item->setProperty("activeModelId", row.activeModelId);
+-      item->setProperty("loaded", row.loaded);
+-      item->setProperty("loadFailed", row.loadFailed);
+-      item->setProperty("modelLoading", row.modelLoading);
+-      // Long (reverb-like) IR: drives the UI's Mix knob default/Alt-click
+-      // reset and the Out knob help (long IRs carry no -18 dB pad).
+-      item->setProperty("irLong", row.irLong);
+-      // How an IR block runs its file: "stereo", or "mono-<why>". The block
+-      // card shows it and offers the stereo/mono choice where there is one.
+-      if (row.irImage.isNotEmpty())
+-        item->setProperty("irImage", row.irImage);
+-
+-      if (row.hasInputDbu)
+-        item->setProperty("inputLevelDbu", row.inputDbu);
+-      if (row.hasOutputDbu)
+-        item->setProperty("outputLevelDbu", row.outputDbu);
+-
+-      juce::DynamicObject::Ptr params = new juce::DynamicObject();
+-      params->setProperty("enabled", row.enabled);
+-      params->setProperty("normalize", row.normalize);
+-      params->setProperty("slimSize", row.slimSize);
+-      params->setProperty("inputGain", row.inputGain);
+-      params->setProperty("outputGain", row.outputGain);
+-      params->setProperty("mix", row.mix);
+-      params->setProperty("eq", row.eq);
+-      item->setProperty("params", juce::var(params.get()));
++  out.reserve(l.size());
++  for (int i = 0; i < static_cast<int>(l.size()); ++i)
++    out.push_back(makeBlockRow(*l[i], i, lastNamIndex, onChain, stereoOut, dualMono, stereoIr));
++}
++
++TONE3000Processor::ChainStateSnapshot TONE3000Processor::captureChainStateSnapshot() const {
++  ChainStateSnapshot snapshot;
++  snapshot.stereo = stereoEnabled.load();
++
++  // What a loaded IR block does with its file, by the audio loop's rule
++  // (useStereoIr in processLane). The first mono reason wins.
++  const bool stereoOut = stereoOutputDetected.load();
++  const bool dualMono = dualMonoEngaged();
++
++  snapshot.branched = chainBranch.active;
++  snapshot.merged = chainMerge.active;
++  if (snapshot.branched)
++    copyLaneRows(ChainSide::Head, snapshot.head, snapshot.stereo, stereoOut, dualMono,
++                 snapshot.stereoIr);
++  copyLaneRows(ChainSide::Left, snapshot.left, snapshot.stereo, stereoOut, dualMono,
++               snapshot.stereoIr);
++  if (snapshot.stereo)
++    copyLaneRows(ChainSide::Right, snapshot.right, snapshot.stereo, stereoOut, dualMono,
++                 snapshot.stereoIr);
++  if (snapshot.merged)
++    copyLaneRows(ChainSide::Tail, snapshot.tail, snapshot.stereo, stereoOut, dualMono,
++                 snapshot.stereoIr);
++
++  snapshot.canUndo = chainHistory.canUndo();
++  snapshot.canRedo = chainHistory.canRedo();
++  if (audition)
++    snapshot.auditionBlockId = audition->blockId;
++  snapshot.canPaste = blockClipboardSettings.isValid();
++  snapshot.atDefault = isChainAtDefault();
++  snapshot.presetId = activePresetId;
++  snapshot.presetName = activePresetName;
++  if (snapshot.merged)
++    snapshot.mergeMono = !snapshot.stereo || !stereoOut || mergeTailHasNam();
++  snapshot.activeSide = chainSideName(activeEditSide());
++  return snapshot;
++}
+ 
++juce::Array<juce::var> TONE3000Processor::serializeChainRows(
++    const std::vector<BlockRow>& rows) {
++  juce::Array<juce::var> chainArray;
++  for (const auto& row : rows) {
++    if (row.rtFailed)
++      juce::Logger::writeToLog("[NAM] Processing failed for block " + row.id +
++                               "; block disabled");
++
++    juce::DynamicObject::Ptr item = new juce::DynamicObject();
++    item->setProperty("blockId", row.id);
++
++    if (row.isInsert) {
++      item->setProperty("kind", "insert");
+       chainArray.add(juce::var(item.get()));
++      continue;
+     }
+-    return chainArray;
+-  };
+ 
++    item->setProperty("kind", "tone");
++
++    // Slim tone summary, nested (not spread) so runtime fields never
++    // collide with tone fields. Built once when the tone was set (see
++    // makeToneSummary) and shipped by reference.
++    juce::var toneVar = row.toneSummary;
++    if (!toneVar.isObject()) {
++      // Corrupt toneJson: emit a minimal stand-in so the UI's `tone`
++      // field is always an object.
++      juce::DynamicObject::Ptr fallback = new juce::DynamicObject();
++      fallback->setProperty("id", row.toneId);
++      fallback->setProperty("title", "Tone " + juce::String(row.toneId));
++      fallback->setProperty("models", juce::Array<juce::var>());
++      toneVar = juce::var(fallback.get());
++    }
++    item->setProperty("tone", toneVar);
++
++    item->setProperty("activeModelId", row.activeModelId);
++    item->setProperty("loaded", row.loaded);
++    item->setProperty("loadFailed", row.loadFailed);
++    item->setProperty("modelLoading", row.modelLoading);
++    // Long (reverb-like) IR: drives the UI's Mix knob default/Alt-click
++    // reset and the Out knob help (long IRs carry no -18 dB pad).
++    item->setProperty("irLong", row.irLong);
++    // How an IR block runs its file: "stereo", or "mono-<why>". The block
++    // card shows it and offers the stereo/mono choice where there is one.
++    if (row.irImage.isNotEmpty())
++      item->setProperty("irImage", row.irImage);
++
++    if (row.hasInputDbu)
++      item->setProperty("inputLevelDbu", row.inputDbu);
++    if (row.hasOutputDbu)
++      item->setProperty("outputLevelDbu", row.outputDbu);
++
++    juce::DynamicObject::Ptr params = new juce::DynamicObject();
++    params->setProperty("enabled", row.enabled);
++    params->setProperty("normalize", row.normalize);
++    params->setProperty("slimSize", row.slimSize);
++    params->setProperty("inputGain", row.inputGain);
++    params->setProperty("outputGain", row.outputGain);
++    params->setProperty("mix", row.mix);
++    params->setProperty("eq", row.eq);
++    item->setProperty("params", juce::var(params.get()));
++
++    chainArray.add(juce::var(item.get()));
++  }
++  return chainArray;
++}
++
++juce::var TONE3000Processor::buildChainStatePayload(
++    juce::uint32 revision, const ChainStateSnapshot& snapshot) const {
+   juce::DynamicObject::Ptr state = new juce::DynamicObject();
+   state->setProperty("revision", static_cast<int>(revision));
+-  state->setProperty("chain", serializeChain(left));
+-  if (stereo)
+-    state->setProperty("chainRight", serializeChain(right));
++  state->setProperty("chain", serializeChainRows(snapshot.left));
++  if (snapshot.stereo)
++    state->setProperty("chainRight", serializeChainRows(snapshot.right));
+   // The shared lanes; each present exactly when its routing (`branch`,
+   // `merge`) is.
+-  if (branched)
+-    state->setProperty("chainHead", serializeChain(head));
+-  if (merged)
+-    state->setProperty("chainTail", serializeChain(tail));
++  if (snapshot.branched)
++    state->setProperty("chainHead", serializeChainRows(snapshot.head));
++  if (snapshot.merged)
++    state->setProperty("chainTail", serializeChainRows(snapshot.tail));
+   // History flags ride along with the chain state: they only ever change
+   // together with a revision bump (mutation, undo/redo or a state load).
+-  state->setProperty("canUndo", canUndo);
+-  state->setProperty("canRedo", canRedo);
++  state->setProperty("canUndo", snapshot.canUndo);
++  state->setProperty("canRedo", snapshot.canRedo);
+   // Whether the in-app block clipboard holds a copied block (Paste enabled
+   // on insert slots). The clipboard snapshot is self-contained, so this
+   // stays true across preset switches and after the source block is gone.
+-  state->setProperty("canPasteBlock", canPaste);
++  state->setProperty("canPasteBlock", snapshot.canPaste);
+   // True when nothing distinguishes this state from a fresh instance (see
+   // isChainAtDefault); the top bar's New button greys out on it.
+-  state->setProperty("atDefault", atDefault);
+-  if (presetId.isNotEmpty()) {
++  state->setProperty("atDefault", snapshot.atDefault);
++  if (snapshot.presetId.isNotEmpty()) {
+     juce::DynamicObject::Ptr preset = new juce::DynamicObject();
+-    preset->setProperty("id", presetId);
+-    preset->setProperty("name", presetName);
++    preset->setProperty("id", snapshot.presetId);
++    preset->setProperty("name", snapshot.presetName);
+     state->setProperty("preset", juce::var(preset.get()));
+   }
+-  state->setProperty("stereoEnabled", stereo);
++  state->setProperty("stereoEnabled", snapshot.stereo);
+   // The block playing an auditioned tone, while one is up (see
+   // beginAudition): a tone block of the lanes below that is not part of the
+   // chain until it is committed.
+-  if (!auditionBlockId.empty())
+-    state->setProperty("auditionBlockId", juce::String(auditionBlockId));
++  if (!snapshot.auditionBlockId.empty())
++    state->setProperty("auditionBlockId", juce::String(snapshot.auditionBlockId));
+   // Routing. `branch`: `chainHead` holds the blocks ahead of the branch
+   // point, which feed both chains. `merge`: `chainTail` holds the blocks
+   // after the merge point; `mono` says the chains are summed to one signal
+   // there (a NAM in the tail, or a mono rig) instead of placed on a stereo
+   // bus by the pans. Both are objects so they can grow fields.
+-  if (branched)
++  if (snapshot.branched)
+     state->setProperty("branch", juce::var(new juce::DynamicObject()));
+-  if (merged) {
++  if (snapshot.merged) {
+     juce::DynamicObject::Ptr merge = new juce::DynamicObject();
+-    merge->setProperty("mono", mergeMono);
++    merge->setProperty("mono", snapshot.mergeMono);
+     state->setProperty("merge", juce::var(merge.get()));
+   }
+-  state->setProperty("activeSide", activeSide);
++  state->setProperty("activeSide", snapshot.activeSide);
+   // True when a real stereo source feeds the plugin (stereo host bus or a
+   // stereo standalone input device); drives the faceplate input-mode button
+   // and the dual input meters.
+@@ -1442,7 +1413,7 @@ juce::var TONE3000Processor::getChainState(int knownRevision) const {
+   state->setProperty("spreadPre", isSpreadPre());
+   // True while an enabled IR block runs in true stereo, so a mono chain puts
+   // two different channels out. The UI shows stereo output meters.
+-  state->setProperty("stereoIrActive", stereoIr);
++  state->setProperty("stereoIrActive", snapshot.stereoIr);
+   // Machine-wide settings ride this payload because they change together
+   // with a revision bump, like everything else Settings displays.
+   state->setProperty("namSlimSizeDefault", namSlimSizeDefault.load());
+@@ -1454,6 +1425,32 @@ juce::var TONE3000Processor::getChainState(int knownRevision) const {
+   return state.get();
+ }
+ 
++juce::var TONE3000Processor::getChainState(int knownRevision) const {
++  ChainStateSnapshot snapshot;
++  juce::uint32 revision = 0;
++  {
++    juce::ScopedLock lock(chainMutex);
++
++    // Read under the lock so the revision always matches the snapshot:
++    // mutators bump the revision while holding chainMutex too. (Also promotes
++    // any settled gesture edit into a bump.)
++    revision = getCurrentChainRevision();
++
++    // Cheap early-out for the UI poll loop when nothing changed.
++    if (knownRevision >= 0 && static_cast<juce::uint32>(knownRevision) == revision) {
++      juce::DynamicObject::Ptr unchanged = new juce::DynamicObject();
++      unchanged->setProperty("revision", static_cast<int>(revision));
++      unchanged->setProperty("unchanged", true);
++      return unchanged.get();
++    }
++
++    snapshot = captureChainStateSnapshot();
++  }
++
++  // Lock released; build the payload.
++  return buildChainStatePayload(revision, snapshot);
++}
++
+ juce::var TONE3000Processor::getMeterLevels() const {
+   juce::DynamicObject::Ptr root = new juce::DynamicObject();
+   // Main meters ship as [L, R] pairs (mono sources report L == R). The UI

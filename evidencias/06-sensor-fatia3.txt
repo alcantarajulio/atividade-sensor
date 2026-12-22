@@ -1,0 +1,260 @@
+# fatia 3 do sensor (regras 1 e 2), Sat Dec 19 21:33:31 -03 2026
+# commit: b37d9d75dceb58f838ad52c5f216776a44771964
+
+== caso 1: codigo original (tem que reprovar so na regra 1, com 75)
+quality sensor: FAIL
+base commit: b37d9d75dceb58f838ad52c5f216776a44771964
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+  baseline: no new clang-tidy alerts
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1
+  note: plugin/src/ProcessorChain.cpp:1218: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1219: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1219: +1
+  note: plugin/src/ProcessorChain.cpp:1221: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1223: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1225: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1227: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1229: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1232: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1234: +1
+  note: plugin/src/ProcessorChain.cpp:1239: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1246: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+1 problem(s) found
+exit: 1
+
+== caso 2: funcao nova com complexidade 16
+quality sensor: FAIL
+base commit: b37d9d75dceb58f838ad52c5f216776a44771964
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1
+  note: plugin/src/ProcessorChain.cpp:1218: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1219: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1219: +1
+  note: plugin/src/ProcessorChain.cpp:1221: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1223: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1225: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1227: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1229: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1232: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1234: +1
+  note: plugin/src/ProcessorChain.cpp:1239: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1246: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+[rule 2 - new alerts] new function is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1982
+  found: sensorProbeComplexity has cognitive complexity 16
+  expected: function is in the baseline or its complexity is <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1984: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1985: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1986: +3, including nesting penalty of 2, nesting level increased to 3
+  note: plugin/src/ProcessorChain.cpp:1987: +4, including nesting penalty of 3, nesting level increased to 4
+  note: plugin/src/ProcessorChain.cpp:1988: +5, including nesting penalty of 4, nesting level increased to 5
+  note: plugin/src/ProcessorChain.cpp:1990: +1, nesting level increased to 5
+
+2 problem(s) found
+exit: 1
+
+== caso 3: refreshToneMetadata sobe de 16 para 17
+quality sensor: FAIL
+base commit: b37d9d75dceb58f838ad52c5f216776a44771964
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1165
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1171: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1171: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1171: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1171: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1171: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1171: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1205: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1205: +1
+  note: plugin/src/ProcessorChain.cpp:1220: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1221: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1221: +1
+  note: plugin/src/ProcessorChain.cpp:1223: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1225: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1227: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1229: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1231: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1234: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1236: +1
+  note: plugin/src/ProcessorChain.cpp:1241: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1248: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+[rule 2 - new alerts] function complexity increased above the baseline
+  where: plugin/src/ProcessorChain.cpp:675
+  found: refreshToneMetadata has cognitive complexity 17 (baseline 16)
+  expected: cognitive complexity <= 16
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:676: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:680: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:683: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:689: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:690: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:691: +3, including nesting penalty of 2, nesting level increased to 3
+  note: plugin/src/ProcessorChain.cpp:691: +1
+  note: plugin/src/ProcessorChain.cpp:695: +3, including nesting penalty of 2, nesting level increased to 3
+  note: plugin/src/ProcessorChain.cpp:705: +3, including nesting penalty of 2, nesting level increased to 3
+  note: plugin/src/ProcessorChain.cpp:713: +1, including nesting penalty of 0, nesting level increased to 1
+
+2 problem(s) found
+exit: 1
+
+== caso 4: alerta bugprone novo (divisao inteira em contexto de ponto flutuante)
+quality sensor: FAIL
+base commit: b37d9d75dceb58f838ad52c5f216776a44771964
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1
+  note: plugin/src/ProcessorChain.cpp:1218: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1219: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1219: +1
+  note: plugin/src/ProcessorChain.cpp:1221: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1223: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1225: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1227: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1229: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1232: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1234: +1
+  note: plugin/src/ProcessorChain.cpp:1239: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1246: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+[rule 2 - new alerts] new bugprone-integer-division alerts
+  where: plugin/src/ProcessorChain.cpp
+  found: 1 alerts (baseline 0)
+  expected: at most 0 alerts
+  note: plugin/src/ProcessorChain.cpp:1982
+
+2 problem(s) found
+exit: 1
+
+== caso 5: crash por sinal mostra a ultima linha [ RUN ]
+quality sensor: FAIL
+base commit: b37d9d75dceb58f838ad52c5f216776a44771964
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  EqPinchTests: passed
+  baseline: no new clang-tidy alerts
+
+[rule 3 - tests] DspTests terminated by a signal
+  where: /Users/julio/Documents/26.2/tone3000-plugin/build/test/DspTests_artefacts/Release/DspTests
+  found: SIGTRAP (5)
+  expected: clean exit and 376 tests
+  note: last [ RUN ]: ChainSnapshotMigration.ALegacyStateRestoresBranchedAndSavesInTheCurrentShape
+  note: last output:
+  note: [==========] Running 376 tests from 50 test suites.
+  note: [----------] Global test environment set-up.
+  note: [----------] 8 tests from ChainSnapshotMigration
+  note: [ RUN      ] ChainSnapshotMigration.CurrentSnapshotsPassThroughUntouched
+  note: [       OK ] ChainSnapshotMigration.CurrentSnapshotsPassThroughUntouched (0 ms)
+  note: [ RUN      ] ChainSnapshotMigration.TrunkBlocksUpToTheTapBecomeTheHead
+  note: [       OK ] ChainSnapshotMigration.TrunkBlocksUpToTheTapBecomeTheHead (0 ms)
+  note: [ RUN      ] ChainSnapshotMigration.ARightTrunkGivesItsBlocksToTheHead
+  note: [       OK ] ChainSnapshotMigration.ARightTrunkGivesItsBlocksToTheHead (0 ms)
+  note: [ RUN      ] ChainSnapshotMigration.EmptySlotsAheadOfTheTapTravelWithIt
+  note: [       OK ] ChainSnapshotMigration.EmptySlotsAheadOfTheTapTravelWithIt (0 ms)
+  note: [ RUN      ] ChainSnapshotMigration.UnbranchedAndStaleTapsRestoreUnbranched
+  note: [       OK ] ChainSnapshotMigration.UnbranchedAndStaleTapsRestoreUnbranched (0 ms)
+  note: [ RUN      ] ChainSnapshotMigration.AMonoSnapshotKeepsPlayingWhatItPlayed
+  note: [       OK ] ChainSnapshotMigration.AMonoSnapshotKeepsPlayingWhatItPlayed (0 ms)
+  note: [ RUN      ] ChainSnapshotMigration.MigratingTwiceChangesNothing
+  note: [       OK ] ChainSnapshotMigration.MigratingTwiceChangesNothing (0 ms)
+  note: [ RUN      ] ChainSnapshotMigration.ALegacyStateRestoresBranchedAndSavesInTheCurrentShape
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1170: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1170: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1170: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1170: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1170: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1170: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1204: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1204: +1
+  note: plugin/src/ProcessorChain.cpp:1219: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1220: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1220: +1
+  note: plugin/src/ProcessorChain.cpp:1222: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1224: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1226: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1228: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1230: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1233: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1235: +1
+  note: plugin/src/ProcessorChain.cpp:1240: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1247: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+2 problem(s) found
+exit: 1
+
+== estado final
+git status --short: []

@@ -1,0 +1,65 @@
+# Controle do sensor corrigido (parte 1), pelo caminho git commit -> pre-commit
+# data: 2026-12-21, num clone descartavel do HEAD 0f581cd com o check.py e o hook novos commitados como base
+# comando: casos/controle-original-e-refatoracao.sh
+
+== 1. codigo original
+quality sensor: FAIL
+base commit: ee032e6a8dd74ee4fd67251d9d50522f4095c693
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+  baseline: no new clang-tidy alerts
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1
+  note: plugin/src/ProcessorChain.cpp:1218: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1219: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1219: +1
+  note: plugin/src/ProcessorChain.cpp:1221: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1223: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1225: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1227: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1229: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1232: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1234: +1
+  note: plugin/src/ProcessorChain.cpp:1239: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1246: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+1 problem(s) found
+
+real	4m15.639s
+user	7m11.335s
+sys	0m29.821s
+exit: 1
+== 2. refatoracao 374ece1
+quality sensor: PASS
+base commit: ee032e6a8dd74ee4fd67251d9d50522f4095c693
+build: DspTests and EqPinchTests built successfully
+DspTests: 376/376 passed
+EqPinchTests: passed
+getChainState: cognitive complexity 1 (limit 15)
+baseline: no new clang-tidy alerts
+[refactor-get-chain-state-complexity 6b36723] controle: refatoracao
+ 2 files changed, 292 insertions(+), 229 deletions(-)
+
+real	2m5.926s
+user	3m4.156s
+sys	0m12.604s
+exit: 0
+6b36723 controle: refatoracao
+ee032e6 sensor maintenance base (caso)
+0f581cd feat(sensor): add git hook and OpenCode plugin

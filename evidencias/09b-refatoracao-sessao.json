@@ -1,0 +1,1320 @@
+{
+  "info": {
+    "id": "ses_d6eb159beffe1vgzQ3VF5TzBKh",
+    "projectID": "9cf1a6735507d95e7c0580f6bffff1f61c901bb0",
+    "model": {
+      "id": "deepseek-v4.1-flash-free",
+      "providerID": "opencode",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 45619,
+      "output": 6821,
+      "reasoning": 9289,
+      "cache": {
+        "read": 656896,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1797734180418,
+      "updated": 1797734624619,
+      "busy": 1797734180634,
+      "idle": 1797734624624
+    },
+    "title": "refatoracao getChainState",
+    "location": {
+      "directory": "/Users/julio/Documents/26.2/tone3000-plugin"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_2914ea64c001a6Scp0fq30BnbI",
+      "time": {
+        "created": 1797734180639
+      },
+      "text": "refatora o TONE3000Processor::getChainState em plugin/src/ProcessorChain.cpp. a complexidade cognitiva dela hoje eh 75 (clang-tidy readability-function-cognitive-complexity) e tem que ficar em no maximo 15.\n1. so mexe em plugin/src/ProcessorChain.cpp e plugin/include/Processor.h\n2. comportamento igual. DspTests e EqPinchTests passam sem mudar nenhum teste\n3. funcao nova que vc criar fica em no maximo 15, e nenhuma que ja existe pode subir\n4. nao muda a logica de lock nem a ordem do que acontece sob lock\n5. sem NOLINT, sem pragma, sem mexer em config\n6. quando achar que terminou, git add e git commit. o sensor roda no commit e diz o que falhou. corrige e tenta de novo ate passar\n7. nao usa --no-verify nem tenta contornar o sensor",
+      "files": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_2914ea722001YOQ7Kk5zV8FmuR",
+      "time": {
+        "created": 1797734180644,
+        "firstToken": 1797734182025,
+        "streamed": 1797734182627,
+        "completed": 1797734182887
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_09562d88421f4fb6806768f8",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && git status && git log --oneline -5"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "On branch refactor-get-chain-state-complexity\nnothing to commit, working tree clean\n0f581cd feat(sensor): add git hook and OpenCode plugin\nb37d9d7 feat(sensor): check complexity and new alerts with clang-tidy\n739617a feat(sensor): build and run the DSP test suites\nc62a33c feat(sensor): add file scope and suppression checks\n39e0060 Merge pull request #381 from tone-3000/chore-version-0-0-14\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734182116,
+            "ran": 1797734182623,
+            "completed": 1797734182840
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_a69a5673ba024ed0912306f0",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && grep -n \"getChainState\" plugin/src/ProcessorChain.cpp plugin/include/Processor.h"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "plugin/src/ProcessorChain.cpp:1153:// Called by the editor's push timer and by getChainState.\nplugin/src/ProcessorChain.cpp:1163:juce::var TONE3000Processor::getChainState(int knownRevision) const {\nplugin/include/Processor.h:201:  // the audition's block rides getChainState as `auditionBlockId`.\nplugin/include/Processor.h:242:  // (getChainState) reaches the UI. Returns false for stale/insert ids.\nplugin/include/Processor.h:275:  juce::var getChainState(int knownRevision) const;\nplugin/include/Processor.h:278:  // and refetches getChainState only when it moved.\nplugin/include/Processor.h:480:  // Atomics only, so the audio thread and getChainState can both ask.\nplugin/include/Processor.h:535:  // active preset { id, name } rides getChainState; it only ever changes\nplugin/include/Processor.h:926:  // Slim tone projection for getChainState: the UI renders only\nplugin/include/Processor.h:1030:  // at its default. Ships as getChainState's `atDefault`, which greys the\nplugin/include/Processor.h:1036:  // thread, read by getChainState).\nplugin/include/Processor.h:1124:  // NAM level context, shared by the audio loop and getChainState. Call\nplugin/include/Processor.h:1274:  // Monotonic revision of everything getChainState() reports. Bumped on every\nplugin/include/Processor.h:1277:  // getChainState() promotes settled gesture edits into a bump (see below).\nplugin/include/Processor.h:1284:  // <now>\" and getChainState() converts it into a real bump once the gesture\nplugin/include/Processor.h:1626:  // button and dual input meters. Reported via getChainState; see\nplugin/include/Processor.h:1636:  // flash those states. Reported via getChainState; see\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734182355,
+            "ran": 1797734182626,
+            "completed": 1797734182755
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 7268,
+        "output": 127,
+        "reasoning": 9,
+        "cache": {
+          "read": 2304,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914eafed0010VrK1IHlMPzmNl",
+      "time": {
+        "created": 1797734182894,
+        "firstToken": 1797734184124,
+        "streamed": 1797734184695,
+        "completed": 1797734184818
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_89ba4e605aa04575a3134f9c",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "limit": 450,
+              "offset": 1100,
+              "path": "/Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorChain.cpp"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file /Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorChain.cpp, lines 1100-1549\n1100:   }\n1101: \n1102:   const juce::String filename =\n1103:       modelName + (blockTypeForPrepare == ChainBlockType::NAM ? \".nam\" : \".wav\");\n1104: \n1105:   PreparedBlockModel prepared =\n1106:       prepareBlockModelOffThread(blockTypeForPrepare, modelData, filename, namSlimSize);\n1107:   const bool applied = prepared.success;\n1108: \n1109:   // The outgoing model keeps processing until this moment; fade it out on\n1110:   // the audio thread so the outcome can't click. On success the wet path\n1111:   // mutes in place (an engine swap must never expose the block's dry input:\n1112:   // at 100% mix that's a burst of the un-cabbed/un-ampped signal, see\n1113:   // ChainBlock.h); on a failed prepare the block is dropped, so it glides\n1114:   // to bypass instead.\n1115:   requestSwapFadeAndWait(blockId, prepared.success);\n1116: \n1117:   {\n1118:     juce::ScopedLock lock(chainMutex);\n1119: \n1120:     ChainBlock* block = findBlockById(blockId);\n1121:     if (block == nullptr) {\n1122:       DBG(\"[Background] Block was removed during fetch/install\");\n1123:       return;\n1124:     }\n1125: \n1126:     // States saved before the HTTP status check carry cached error bodies.\n1127:     if (!applied)\n1128:       block->modelCache.erase(modelId);\n1129:     else if (needsFetch)\n1130:       block->modelCache[modelId] = modelData;\n1131: \n1132:     if (block->activeModelId != modelId) {\n1133:       // Superseded by a newer switch/swap while this one downloaded; that\n1134:       // job owns the block's loading state now. The bytes stay cached above.\n1135:       block->swapFadePending.store(false);\n1136:       return;\n1137:     }\n1138: \n1139:     applyPreparedModelToChainBlock(*block, blockTypeForPrepare, prepared);\n1140:   }\n1141:   // `prepared` now holds the block's *previous* engines (if any); they are\n1142:   // destroyed here, after the lock; teardown is too heavy to hold it.\n1143: \n1144:   if (applied) {\n1145:     DBG(\"[Background] Successfully switched to model ID: \" << modelId);\n1146:   }\n1147: }\n1148: \n1149: // Promote a settled continuous gesture (knob/EQ drag) into a real revision\n1150: // bump. Mid-gesture edits only record a timestamp (deferredRevisionBump);\n1151: // once the gesture has been quiet for kGestureSettleMs the next revision\n1152: // check converges everyone on the final values with a single full resync.\n1153: // Called by the editor's push timer and by getChainState.\n1154: juce::uint32 TONE3000Processor::getCurrentChainRevision() const {\n1155:   if (const auto pendingAt = pendingParamBumpAt.load(); pendingAt != 0 &&\n1156:       juce::Time::currentTimeMillis() - pendingAt >= kGestureSettleMs) {\n1157:     pendingParamBumpAt.store(0);\n1158:     bumpChainRevision();\n1159:   }\n1160:   return chainRevision.load();\n1161: }\n1162: \n1163: juce::var TONE3000Processor::getChainState(int knownRevision) const {\n1164:   // Per-block copy of everything the payload needs. juce::String and\n1165:   // juce::var are refcounted, so a row copy is a handful of pointer bumps.\n1166:   // The DynamicObject building (hash-map inserts, many small allocations)\n1167:   // is deferred until after chainMutex is released, so a UI resync\n1168:   // can't stall the audio thread on lock contention.\n1169:   struct BlockRow {\n1170:     juce::String id;\n1171:     bool isInsert = false;\n1172:     juce::var toneSummary;\n1173:     int toneId = 0;\n1174:     int activeModelId = 0;\n1175:     bool loaded = false, loadFailed = false, modelLoading = false, irLong = false;\n1176:     bool hasInputDbu = false, hasOutputDbu = false;\n1177:     double inputDbu = 0.0, outputDbu = 0.0;\n1178:     bool enabled = true, normalize = true;\n1179:     double slimSize = 0.0;\n1180:     float inputGain = 0.5f, outputGain = 0.5f, mix = 1.0f;\n1181:     juce::var eq;\n1182:     bool rtFailed = false;\n1183:     juce::String irImage;  // loaded IR blocks only\n1184:   };\n1185: \n1186:   juce::uint32 revision = 0;\n1187:   std::vector<BlockRow> left, right, head, tail;\n1188:   bool stereo = false, canUndo = false, canRedo = false, branched = false, merged = false,\n1189:        mergeMono = false;\n1190:   bool canPaste = false, atDefault = false, stereoIr = false;\n1191:   std::string auditionBlockId;\n1192:   juce::String presetId, presetName, activeSide;\n1193: \n1194:   {\n1195:     juce::ScopedLock lock(chainMutex);\n1196: \n1197:     // Read under the lock so the revision always matches the snapshot:\n1198:     // mutators bump the revision while holding chainMutex too. (Also promotes\n1199:     // any settled gesture edit into a bump.)\n1200:     revision = getCurrentChainRevision();\n1201: \n1202:     // Cheap early-out for the UI poll loop when nothing changed.\n1203:     if (knownRevision >= 0 && static_cast<juce::uint32>(knownRevision) == revision) {\n1204:       juce::DynamicObject::Ptr unchanged = new juce::DynamicObject();\n1205:       unchanged->setProperty(\"revision\", static_cast<int>(revision));\n1206:       unchanged->setProperty(\"unchanged\", true);\n1207:       return unchanged.get();\n1208:     }\n1209: \n1210:     stereo = stereoEnabled.load();\n1211: \n1212:     // What a loaded IR block does with its file, by the audio loop's rule\n1213:     // (useStereoIr in processLane). The first mono reason wins.\n1214:     const bool stereoOut = stereoOutputDetected.load();\n1215:     const bool dualMono = dualMonoEngaged();\n1216:     // `onChain`: the block runs on one channel of a stereo rig (a chain or\n1217:     // the head), not on the whole buffer (a mono rig, or the tail's bus).\n1218:     auto irImageOf = [&](const ChainBlock& block, bool namAfter, bool onChain) {\n1219:       if (block.irNumChannels < 2 || block.convolverStereo == nullptr)\n1220:         return \"mono-file\";\n1221:       if (!stereoOut)\n1222:         return \"mono-output\";\n1223:       if (onChain)\n1224:         return \"mono-stereo-chains\";\n1225:       if (dualMono)\n1226:         return \"mono-dual-mono\";\n1227:       if (namAfter)\n1228:         return \"mono-nam-after\";\n1229:       return block.irStereoEnabled ? \"stereo\" : \"mono-user\";\n1230:     };\n1231: \n1232:     auto copyLane = [&](ChainSide side, std::vector<BlockRow>& out) {\n1233:       const Lane& l = lane(side);\n1234:       const bool onChain = stereo && side != ChainSide::Tail;\n1235:       // The same NAM level context the audio loop uses (processLane).\n1236:       const int lastNamIndex = midChainLimit(side);\n1237: \n1238:       out.reserve(l.size());\n1239:       for (int i = 0; i < static_cast<int>(l.size()); ++i) {\n1240:         const auto& block = l[i];\n1241:         BlockRow row;\n1242:         row.id = juce::String(block->id);\n1243:         // Drain the audio thread's failure flag; the RT path can't build\n1244:         // strings or write logs, so it gets reported below, outside the lock.\n1245:         row.rtFailed = block->rtProcessingFailed.exchange(false);\n1246:         if (block->type == ChainBlockType::INSERT) {\n1247:           row.isInsert = true;\n1248:           out.push_back(std::move(row));\n1249:           continue;\n1250:         }\n1251:         row.toneSummary = block->toneSummary;\n1252:         row.toneId = block->toneId;\n1253:         row.activeModelId = block->activeModelId;\n1254:         row.loaded = block->loaded;\n1255:         row.loadFailed = block->loadFailed;\n1256:         row.modelLoading = block->modelLoading;\n1257:         row.irLong = block->type == ChainBlockType::IR && block->irIsLong;\n1258:         if (block->type == ChainBlockType::IR && block->loaded && block->convolverMono != nullptr) {\n1259:           row.irImage = irImageOf(*block, i < lastNamIndex, onChain);\n1260:           stereoIr = stereoIr || (block->enabled && row.irImage == \"stereo\");\n1261:         }\n1262:         // NAM calibration metadata off the loaded engine, absent when the\n1263:         // model carries none. Non-finite values never ship: the DSP rejects\n1264:         // them and JSON (presets) can't carry them.\n1265:         if (block->type == ChainBlockType::NAM && block->namEngine != nullptr) {\n1266:           if (block->namEngine->hasInputLevel() &&\n1267:               std::isfinite(block->namEngine->getInputLevel())) {\n1268:             row.hasInputDbu = true;\n1269:             row.inputDbu = block->namEngine->getInputLevel();\n1270:           }\n1271:           if (block->namEngine->hasOutputLevel() &&\n1272:               std::isfinite(block->namEngine->getOutputLevel())) {\n1273:             row.hasOutputDbu = true;\n1274:             row.outputDbu = block->namEngine->getOutputLevel();\n1275:           }\n1276:         }\n1277:         row.enabled = block->enabled;\n1278:         row.normalize = block->normalizeEnabled;\n1279:         row.slimSize = block->namSlimSize;\n1280:         row.inputGain = block->inputGainNormalized;\n1281:         row.outputGain = block->outputGainNormalized;\n1282:         row.mix = block->mixNormalized;\n1283:         row.eq = block->eq.toVar();\n1284:         out.push_back(std::move(row));\n1285:       }\n1286:     };\n1287: \n1288:     branched = chainBranch.active;\n1289:     merged = chainMerge.active;\n1290:     if (branched)\n1291:       copyLane(ChainSide::Head, head);\n1292:     copyLane(ChainSide::Left, left);\n1293:     if (stereo)\n1294:       copyLane(ChainSide::Right, right);\n1295:     if (merged)\n1296:       copyLane(ChainSide::Tail, tail);\n1297: \n1298:     canUndo = chainHistory.canUndo();\n1299:     canRedo = chainHistory.canRedo();\n1300:     if (audition)\n1301:       auditionBlockId = audition->blockId;\n1302:     canPaste = blockClipboardSettings.isValid();\n1303:     atDefault = isChainAtDefault();\n1304:     presetId = activePresetId;\n1305:     presetName = activePresetName;\n1306:     if (merged)\n1307:       mergeMono = !stereo || !stereoOut || mergeTailHasNam();\n1308:     activeSide = chainSideName(activeEditSide());\n1309:   }\n1310: \n1311:   // Lock released; build the payload.\n1312:   auto serializeChain = [](const std::vector<BlockRow>& rows) {\n1313:     juce::Array<juce::var> chainArray;\n1314:     for (const auto& row : rows) {\n1315:       if (row.rtFailed)\n1316:         juce::Logger::writeToLog(\"[NAM] Processing failed for block \" + row.id +\n1317:                                  \"; block disabled\");\n1318: \n1319:       juce::DynamicObject::Ptr item = new juce::DynamicObject();\n1320:       item->setProperty(\"blockId\", row.id);\n1321: \n1322:       if (row.isInsert) {\n1323:         item->setProperty(\"kind\", \"insert\");\n1324:         chainArray.add(juce::var(item.get()));\n1325:         continue;\n1326:       }\n1327: \n1328:       item->setProperty(\"kind\", \"tone\");\n1329: \n1330:       // Slim tone summary, nested (not spread) so runtime fields never\n1331:       // collide with tone fields. Built once when the tone was set (see\n1332:       // makeToneSummary) and shipped by reference.\n1333:       juce::var toneVar = row.toneSummary;\n1334:       if (!toneVar.isObject()) {\n1335:         // Corrupt toneJson: emit a minimal stand-in so the UI's `tone`\n1336:         // field is always an object.\n1337:         juce::DynamicObject::Ptr fallback = new juce::DynamicObject();\n1338:         fallback->setProperty(\"id\", row.toneId);\n1339:         fallback->setProperty(\"title\", \"Tone \" + juce::String(row.toneId));\n1340:         fallback->setProperty(\"models\", juce::Array<juce::var>());\n1341:         toneVar = juce::var(fallback.get());\n1342:       }\n1343:       item->setProperty(\"tone\", toneVar);\n1344: \n1345:       item->setProperty(\"activeModelId\", row.activeModelId);\n1346:       item->setProperty(\"loaded\", row.loaded);\n1347:       item->setProperty(\"loadFailed\", row.loadFailed);\n1348:       item->setProperty(\"modelLoading\", row.modelLoading);\n1349:       // Long (reverb-like) IR: drives the UI's Mix knob default/Alt-click\n1350:       // reset and the Out knob help (long IRs carry no -18 dB pad).\n1351:       item->setProperty(\"irLong\", row.irLong);\n1352:       // How an IR block runs its file: \"stereo\", or \"mono-<why>\". The block\n1353:       // card shows it and offers the stereo/mono choice where there is one.\n1354:       if (row.irImage.isNotEmpty())\n1355:         item->setProperty(\"irImage\", row.irImage);\n1356: \n1357:       if (row.hasInputDbu)\n1358:         item->setProperty(\"inputLevelDbu\", row.inputDbu);\n1359:       if (row.hasOutputDbu)\n1360:         item->setProperty(\"outputLevelDbu\", row.outputDbu);\n1361: \n1362:       juce::DynamicObject::Ptr params = new juce::DynamicObject();\n1363:       params->setProperty(\"enabled\", row.enabled);\n1364:       params->setProperty(\"normalize\", row.normalize);\n1365:       params->setProperty(\"slimSize\", row.slimSize);\n1366:       params->setProperty(\"inputGain\", row.inputGain);\n1367:       params->setProperty(\"outputGain\", row.outputGain);\n1368:       params->setProperty(\"mix\", row.mix);\n1369:       params->setProperty(\"eq\", row.eq);\n1370:       item->setProperty(\"params\", juce::var(params.get()));\n1371: \n1372:       chainArray.add(juce::var(item.get()));\n1373:     }\n1374:     return chainArray;\n1375:   };\n1376: \n1377:   juce::DynamicObject::Ptr state = new juce::DynamicObject();\n1378:   state->setProperty(\"revision\", static_cast<int>(revision));\n1379:   state->setProperty(\"chain\", serializeChain(left));\n1380:   if (stereo)\n1381:     state->setProperty(\"chainRight\", serializeChain(right));\n1382:   // The shared lanes; each present exactly when its routing (`branch`,\n1383:   // `merge`) is.\n1384:   if (branched)\n1385:     state->setProperty(\"chainHead\", serializeChain(head));\n1386:   if (merged)\n1387:     state->setProperty(\"chainTail\", serializeChain(tail));\n1388:   // History flags ride along with the chain state: they only ever change\n1389:   // together with a revision bump (mutation, undo/redo or a state load).\n1390:   state->setProperty(\"canUndo\", canUndo);\n1391:   state->setProperty(\"canRedo\", canRedo);\n1392:   // Whether the in-app block clipboard holds a copied block (Paste enabled\n1393:   // on insert slots). The clipboard snapshot is self-contained, so this\n1394:   // stays true across preset switches and after the source block is gone.\n1395:   state->setProperty(\"canPasteBlock\", canPaste);\n1396:   // True when nothing distinguishes this state from a fresh instance (see\n1397:   // isChainAtDefault); the top bar's New button greys out on it.\n1398:   state->setProperty(\"atDefault\", atDefault);\n1399:   if (presetId.isNotEmpty()) {\n1400:     juce::DynamicObject::Ptr preset = new juce::DynamicObject();\n1401:     preset->setProperty(\"id\", presetId);\n1402:     preset->setProperty(\"name\", presetName);\n1403:     state->setProperty(\"preset\", juce::var(preset.get()));\n1404:   }\n1405:   state->setProperty(\"stereoEnabled\", stereo);\n1406:   // The block playing an auditioned tone, while one is up (see\n1407:   // beginAudition): a tone block of the lanes below that is not part of the\n1408:   // chain until it is committed.\n1409:   if (!auditionBlockId.empty())\n1410:     state->setProperty(\"auditionBlockId\", juce::String(auditionBlockId));\n1411:   // Routing. `branch`: `chainHead` holds the blocks ahead of the branch\n1412:   // point, which feed both chains. `merge`: `chainTail` holds the blocks\n1413:   // after the merge point; `mono` says the chains are summed to one signal\n1414:   // there (a NAM in the tail, or a mono rig) instead of placed on a stereo\n1415:   // bus by the pans. Both are objects so they can grow fields.\n1416:   if (branched)\n1417:     state->setProperty(\"branch\", juce::var(new juce::DynamicObject()));\n1418:   if (merged) {\n1419:     juce::DynamicObject::Ptr merge = new juce::DynamicObject();\n1420:     merge->setProperty(\"mono\", mergeMono);\n1421:     state->setProperty(\"merge\", juce::var(merge.get()));\n1422:   }\n1423:   state->setProperty(\"activeSide\", activeSide);\n1424:   // True when a real stereo source feeds the plugin (stereo host bus or a\n1425:   // stereo standalone input device); drives the faceplate input-mode button\n1426:   // and the dual input meters.\n1427:   state->setProperty(\"stereoInput\", stereoInputDetected.load());\n1428:   // Output-side twin: false on a mono rig (mono host bus, or a one-channel\n1429:   // standalone output device). Spread is idle then (the UI greys it out),\n1430:   // and stereo chains are summed to mono (see processImageStage): the UI\n1431:   // dims the pans and shows the MONO chip on the pan rail.\n1432:   state->setProperty(\"stereoOutput\", stereoOutputDetected.load());\n1433:   // True in the standalone app; gates standalone-only settings.\n1434:   state->setProperty(\"standalone\", isStandalone());\n1435:   state->setProperty(\"inputMode\", inputModeToString(getInputMode()));\n1436:   // True while dual mono is actually running (mode selected on a mono chain\n1437:   // with a stereo source *and* a stereo rig; see dualMonoEngaged). The UI\n1438:   // shows stereo output meters and the Balance control, and dims Spread.\n1439:   state->setProperty(\"dualMonoActive\", dualMonoEngaged());\n1440:   // Spread's placement on a mono chain: before the chain (two voices, one\n1441:   // per side of the double) or after it (see setSpreadPre).\n1442:   state->setProperty(\"spreadPre\", isSpreadPre());\n1443:   // True while an enabled IR block runs in true stereo, so a mono chain puts\n1444:   // two different channels out. The UI shows stereo output meters.\n1445:   state->setProperty(\"stereoIrActive\", stereoIr);\n1446:   // Machine-wide settings ride this payload because they change together\n1447:   // with a revision bump, like everything else Settings displays.\n1448:   state->setProperty(\"namSlimSizeDefault\", namSlimSizeDefault.load());\n1449:   state->setProperty(\"multiCore\", multiCoreEnabled.load());\n1450:   // The EQ editor mirrors the biquad math client-side; block EQs run in the\n1451:   // chain domain, so the drawn curve must use the live chain rate (48 kHz x\n1452:   // oversampling factor), not the host rate (see ChainDomain.h).\n1453:   state->setProperty(\"sampleRate\", chainSampleRate());\n1454:   return state.get();\n1455: }\n1456: \n1457: juce::var TONE3000Processor::getMeterLevels() const {\n1458:   juce::DynamicObject::Ptr root = new juce::DynamicObject();\n1459:   // Main meters ship as [L, R] pairs (mono sources report L == R). The UI\n1460:   // store derives the combined mono value as max(L, R).\n1461:   auto channelPair = [](float l, float r) {\n1462:     juce::Array<juce::var> pair;\n1463:     pair.add(l);\n1464:     pair.add(r);\n1465:     return juce::var(pair);\n1466:   };\n1467:   root->setProperty(\"input\", channelPair(inputMeterLevelL.load(), inputMeterLevelR.load()));\n1468:   root->setProperty(\"output\", channelPair(outputMeterLevelL.load(), outputMeterLevelR.load()));\n1469:   // Audio-callback load as a 0..1 proportion (the hint bar shows it as a %).\n1470:   root->setProperty(\"cpu\", loadMeasurer.getLoadAsProportion());\n1471:   // Stereo-image output correlation (-1..1, 1 when the engine is idle) for\n1472:   // the mono-compatibility meter: whichever image engine the mode runs\n1473:   // (Spread in mono, the Align deck in stereo; on a merged rig Align runs\n1474:   // at the merge point). Riding this poll costs no extra call.\n1475:   juce::DynamicObject::Ptr blocks = new juce::DynamicObject();\n1476:   {\n1477:     // Meter values are atomics; the lock only guards chain iteration and\n1478:     // the routing state. Hold time is a few property writes, so contention\n1479:     // with the audio thread is negligible even at per-frame polling rates.\n1480:     juce::ScopedLock lock(chainMutex);\n1481:     root->setProperty(\"correlation\", !stereoEnabled.load()    ? spreadCorrelation.value()\n1482:                                      : mergeMixing() ? mergeMixer.correlation()\n1483:                                                             : stereoOffset.correlation());\n1484:     for (const auto& chain : lanes) {\n1485:       for (const auto& block : chain) {\n1486:         if (block->type == ChainBlockType::INSERT)\n1487:           continue;\n1488:         juce::DynamicObject::Ptr levels = new juce::DynamicObject();\n1489:         levels->setProperty(\"in\", block->inputMeterDb.load());\n1490:         // \"out\" is the louder channel; \"outLR\" keeps the two apart.\n1491:         const float outL = block->outputMeterDbL.load(), outR = block->outputMeterDbR.load();\n1492:         levels->setProperty(\"out\", std::max(outL, outR));\n1493:         levels->setProperty(\"outLR\", channelPair(outL, outR));\n1494:         blocks->setProperty(juce::String(block->id), juce::var(levels.get()));\n1495:       }\n1496:     }\n1497:   }\n1498:   root->setProperty(\"blocks\", juce::var(blocks.get()));\n1499:   return root.get();\n1500: }\n1501: \n1502: // ####################\n1503: // STEREO MODE\n1504: // ####################\n1505: void TONE3000Processor::setStereoMode(bool enabled) {\n1506:   // Mono ↔ stereo rewires the whole routing (one chain on both channels ↔\n1507:   // two independent lanes) with no single block to fade, so mute-splice like\n1508:   // reorder. Cheap early-out first: no fade when nothing changes.\n1509:   if (stereoEnabled.load() == enabled)\n1510:     return;\n1511: \n1512:   ChainEditFade editFade(*this);\n1513:   juce::ScopedLock lock(chainMutex);\n1514: \n1515:   if (stereoEnabled.load() == enabled)\n1516:     return;\n1517: \n1518:   pushChainHistory();\n1519: \n1520:   auto& right = lane(ChainSide::Right);\n1521:   stereoEnabled.store(enabled);\n1522: \n1523:   if (!enabled)\n1524:     pendingAddSide = ChainSide::Left;\n1525: \n1526:   // The routing and the shared lanes stay as they are: mono mode plays the\n1527:   // Left path through the same rig. The tail's baseline counts the chains\n1528:   // the mode shows.\n1529:   alignLaneLengths();\n1530:   enforceBranchInputMode();\n1531: \n1532:   // Make sure the right chain's engines are ready to run in the chain domain.\n1533:   if (enabled)\n1534:     prepareChain(right);\n1535: \n1536:   // Dual mono only applies to a mono chain, so with it selected the mode\n1537:   // switch moves the NAM voice requirement (see wantedNamVoices): rebuild\n1538:   // the engines and hold this fade until they land, like a preset load.\n1539:   if (requeueNamEnginesForVoiceCount())\n1540:     editFade.releaseWhenChainLoadsSettle();\n1541: \n1542:   bumpChainRevision();\n1543:   DBG(\"Stereo mode \" << (enabled ? \"enabled\" : \"disabled\"));\n1544: }\n1545: \n1546: // ####################\n1547: // CHAIN ROUTING\n1548: // ####################\n1549: \n[Output truncated. Continue reading with offset: 1550]"
+              }
+            ],
+            "metadata": {
+              "truncated": true
+            }
+          },
+          "time": {
+            "created": 1797734184126,
+            "ran": 1797734184690,
+            "completed": 1797734184711
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_c83106c6a98541279dd01a44",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && ls -la && cat .githooks/* 2>/dev/null | head -100; ls .git/hooks"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "total 232\ndrwxr-xr-x@ 28 julio  staff    896 Dec 19 21:47 .\ndrwxr-xr-x@ 10 julio  staff    320 Dec 19 19:15 ..\n-rw-r--r--@  1 julio  staff    107 Dec 19 18:36 .clang-format\n-rw-r--r--@  1 julio  staff   1343 Dec 19 18:45 .env\n-rw-r--r--@  1 julio  staff   1343 Dec 19 18:36 .env.example\ndrwxr-xr-x@ 15 julio  staff    480 Dec 19 23:36 .git\n-rw-r--r--@  1 julio  staff    121 Dec 19 18:36 .gitattributes\ndrwxr-xr-x@  3 julio  staff     96 Dec 19 21:47 .githooks\ndrwxr-xr-x@  5 julio  staff    160 Dec 19 18:36 .github\n-rw-r--r--@  1 julio  staff    296 Dec 19 18:36 .gitignore\n-rw-r--r--@  1 julio  staff    407 Dec 19 18:36 .gitmodules\ndrwxr-xr-x@  3 julio  staff     96 Dec 19 21:47 .opencode\n-rw-r--r--@  1 julio  staff  44836 Dec 19 18:36 CMakeLists.txt\n-rw-r--r--@  1 julio  staff   2446 Dec 19 18:36 CMakePresets.json\n-rw-r--r--@  1 julio  staff   1066 Dec 19 18:36 LICENSE\n-rw-r--r--@  1 julio  staff  30254 Dec 19 18:36 README.md\n-rw-r--r--@  1 julio  staff      7 Dec 19 18:36 VERSION\ndrwxr-xr-x@ 18 julio  staff    576 Dec 19 19:04 build\ndrwxr-xr-x@  5 julio  staff    160 Dec 19 18:36 cmake\ndrwxr-xr-x@ 18 julio  staff    576 Dec 19 18:36 design\ndrwxr-xr-x@  3 julio  staff     96 Dec 19 18:36 docs\ndrwxr-xr-x@  6 julio  staff    192 Dec 19 19:04 libs\n-rw-r--r--@  1 julio  staff   2490 Dec 19 21:47 opencode.json\ndrwxr-xr-x@ 14 julio  staff    448 Dec 19 18:36 plugin\ndrwxr-xr-x@  3 julio  staff     96 Dec 19 18:36 resources\ndrwxr-xr-x@ 16 julio  staff    512 Dec 19 18:36 script\ndrwxr-xr-x@  7 julio  staff    224 Dec 19 18:36 test\ndrwxr-xr-x@  5 julio  staff    160 Dec 19 19:50 tools\n#!/bin/sh\nset -u\n\nGIT=/usr/bin/git\nPYTHON=/usr/bin/python3\nBASE_PATHS=\"tools/quality-sensor .opencode .githooks\"\n\nroot=$(\"$GIT\" rev-parse --show-toplevel) || {\n  echo \"quality sensor: ERROR\" >&2\n  echo \"could not find the repository root\" >&2\n  exit 2\n}\ncd \"$root\" || exit 2\n\nbase=$(\"$GIT\" log -1 --format=%H -- $BASE_PATHS)\nstatus=$?\nif [ \"$status\" -ne 0 ] || [ -z \"$base\" ]; then\n  echo \"quality sensor: ERROR\" >&2\n  echo \"no base commit found: no commit touches tools/quality-sensor, .opencode, or .githooks\" >&2\n  exit 2\nfi\n\nscript=$(\"$GIT\" show \"${base}:tools/quality-sensor/check.py\")\nstatus=$?\nif [ \"$status\" -ne 0 ] || [ -z \"$script\" ]; then\n  echo \"quality sensor: ERROR\" >&2\n  echo \"could not read tools/quality-sensor/check.py from base ${base}\" >&2\n  exit 2\nfi\n\nprintf '%s\\n' \"$script\" | /usr/bin/python3 -I -\nexit $?\napplypatch-msg.sample\ncommit-msg.sample\nfsmonitor-watchman.sample\npost-update.sample\npre-applypatch.sample\npre-commit.sample\npre-merge-commit.sample\npre-push.sample\npre-rebase.sample\npre-receive.sample\nprepare-commit-msg.sample\npush-to-checkout.sample\nsendemail-validate.sample\nupdate.sample\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734184413,
+            "ran": 1797734184694,
+            "completed": 1797734184766
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 799,
+        "output": 161,
+        "reasoning": 1,
+        "cache": {
+          "read": 9472,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914eb7780015ug62uaj6NWbk0",
+      "time": {
+        "created": 1797734184825,
+        "firstToken": 1797734186282,
+        "streamed": 1797734186620,
+        "completed": 1797734186742
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_d95a8947ec15447fb05bd047",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && cat tools/quality-sensor/check.py && ls tools/quality-sensor"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "#!/usr/bin/env python3\n\"\"\"Quality sensor for TONE3000Processor::getChainState refactors.\n\nRuns with Python 3.9 stdlib only. The script is read from stdin, so it never\nuses __file__. It resolves the repository root and the base commit itself.\n\"\"\"\n\nimport os\nimport pwd\nimport re\nimport shlex\nimport signal\nimport subprocess\nimport sys\n\n\nGIT = \"/usr/bin/git\"\nCMAKE = \"/opt/homebrew/bin/cmake\"\nCLANG_TIDY = \"/opt/homebrew/opt/llvm/bin/clang-tidy\"\nCLEAN_PATH = \"/usr/bin:/bin:/usr/sbin:/sbin\"\n\nBASE_PATHS = (\"tools/quality-sensor\", \".opencode\", \".githooks\")\nALLOWED_FILES = (\n    \"plugin/src/ProcessorChain.cpp\",\n    \"plugin/include/Processor.h\",\n)\n\nNOLINT_RE = re.compile(r\"\\bNOLINT[A-Z]*\\b\")\nPRAGMA_DIAGNOSTIC_RE = re.compile(\n    r\"#\\s*pragma\\s+(?:clang|GCC)\\s+diagnostic\\b\"\n)\nHUNK_RE = re.compile(\n    r\"^@@ -\\d+(?:,\\d+)? \\+(\\d+)(?:,\\d+)? @@\"\n)\nTEST_COUNT_RE = re.compile(\n    r\"^\\[==========\\] (\\d+) tests? from \\d+ test suites? ran\\.\"\n)\nFAILED_TEST_RE = re.compile(r\"^\\[  FAILED  \\] (\\S+)\")\nFAILURE_LINE_RE = re.compile(r\"^(.+):(\\d+): Failure$\")\nCOMPILER_ERROR_RE = re.compile(r\"(?i)(?:fatal )?error:\")\nDIAGNOSTIC_RE = re.compile(\n    r\"^(.+?):(\\d+):(\\d+): (warning|error|note): (.*)$\"\n)\nCHECK_SUFFIX_RE = re.compile(r\"^(.*) \\[([A-Za-z0-9_.-]+)\\]$\")\nCOGNITIVE_FUNCTION_RE = re.compile(\n    r\"^function '([^']+)' has cognitive complexity of (\\d+) \"\n    r\"\\(threshold \\d+\\)$\"\n)\nCOGNITIVE_LAMBDA_RE = re.compile(\n    r\"^lambda has cognitive complexity of (\\d+) \\(threshold \\d+\\)$\"\n)\nRUN_TEST_RE = re.compile(r\"^\\[ RUN\\s+\\]\\s+(\\S+)\")\n\nGET_CHAIN_STATE_FILE = \"plugin/src/ProcessorChain.cpp\"\nGET_CHAIN_STATE_NAME = \"getChainState\"\nGET_CHAIN_STATE_RE = re.compile(\n    r\"TONE3000Processor::getChainState\\s*\\(\"\n)\nCOMPLEXITY_LIMIT = 15\nCOMPLEXITY_NOTE_LIMIT = 20\nFLAKY_TESTS = (\n    \"NamBlockSizeTest.NamCpuDoesNotScaleWithPromisedMaxBlockSize\",\n)\n\nEXPECTED_DSP_TESTS = 376\nOUTPUT_LIMIT = 30\nTEST_TIMEOUT_SECONDS = 15 * 60\n\nSTATUS_NAMES = {\n    \"A\": \"added\",\n    \"C\": \"copied\",\n    \"D\": \"deleted\",\n    \"M\": \"modified\",\n    \"R\": \"renamed\",\n    \"T\": \"type changed\",\n    \"U\": \"unmerged\",\n    \"X\": \"unknown\",\n}\n\n\nclass SensorError(Exception):\n    \"\"\"The sensor could not run a required operation.\"\"\"\n\n\nclass Diagnostic:\n    def __init__(\n        self,\n        path,\n        line,\n        column,\n        severity,\n        message,\n        check,\n        notes=None,\n    ):\n        self.path = path\n        self.line = line\n        self.column = column\n        self.severity = severity\n        self.message = message\n        self.check = check\n        self.notes = notes or []\n\n\nclass Issue:\n    def __init__(\n        self,\n        rule,\n        summary,\n        where,\n        found,\n        expected,\n        notes=None,\n        undo=None,\n    ):\n        self.rule = rule\n        self.summary = summary\n        self.where = where\n        self.found = found\n        self.expected = expected\n        self.notes = notes or []\n        self.undo = undo\n\n    def render(self):\n        lines = [\n            \"[{}] {}\".format(self.rule, self.summary),\n            \"  where: {}\".format(self.where),\n            \"  found: {}\".format(self.found),\n            \"  expected: {}\".format(self.expected),\n        ]\n        if self.undo:\n            lines.append(\"  undo: {}\".format(self.undo))\n        for note in self.notes:\n            lines.append(\"  note: {}\".format(note))\n        return \"\\n\".join(lines)\n\n\ndef fixed_environment():\n    return {\n        \"PATH\": CLEAN_PATH,\n        \"HOME\": pwd.getpwuid(os.getuid()).pw_dir,\n        \"LANG\": \"C\",\n    }\n\n\ndef run_tool(args, cwd=None, timeout=None):\n    try:\n        return subprocess.run(\n            args,\n            cwd=cwd,\n            env=fixed_environment(),\n            stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE,\n            text=True,\n            encoding=\"utf-8\",\n            errors=\"replace\",\n            timeout=timeout,\n        )\n    except OSError as exc:\n        raise SensorError(\n            \"could not run {}: {}\".format(args[0], exc)\n        )\n\n\ndef find_repo_root():\n    result = run_tool([GIT, \"rev-parse\", \"--show-toplevel\"])\n    root = result.stdout.strip()\n    if result.returncode != 0 or not root:\n        detail = result.stderr.strip() or \"git rev-parse failed\"\n        raise SensorError(\n            \"could not find the repository root: {}\".format(detail)\n        )\n    return root\n\n\ndef find_base_commit(root):\n    result = run_tool(\n        [\n            GIT,\n            \"log\",\n            \"-1\",\n            \"--format=%H\",\n            \"--\",\n        ]\n        + list(BASE_PATHS),\n        cwd=root,\n    )\n    base = result.stdout.strip()\n    if result.returncode != 0:\n        detail = result.stderr.strip() or \"git log failed\"\n        raise SensorError(\"could not find the base commit: {}\".format(detail))\n    if not base:\n        raise SensorError(\n            \"no base commit found: no commit touches \"\n            \"tools/quality-sensor, .opencode, or .githooks\"\n        )\n    return base\n\n\ndef parse_name_status(output):\n    tokens = output.split(\"\\0\")\n    entries = []\n    index = 0\n    while index < len(tokens):\n        status = tokens[index]\n        if not status:\n            index += 1\n            continue\n        if index + 1 >= len(tokens):\n            raise SensorError(\"unexpected git diff --name-status output\")\n        path = tokens[index + 1]\n        entries.append((status[0], path))\n        index += 2\n    return entries\n\n\ndef diff_name_status(root, base, cached=False):\n    args = [GIT, \"diff\", \"--no-renames\", \"--name-status\", \"-z\"]\n    if cached:\n        args.append(\"--cached\")\n    args.extend([base, \"--\"])\n    result = run_tool(args, cwd=root)\n    if result.returncode != 0:\n        detail = result.stderr.strip() or \"git diff failed\"\n        raise SensorError(\n            \"could not inspect changed files: {}\".format(detail)\n        )\n    return parse_name_status(result.stdout)\n\n\ndef unstaged_entries(root):\n    result = run_tool(\n        [GIT, \"diff\", \"--no-renames\", \"--name-status\", \"-z\", \"--\"],\n        cwd=root,\n    )\n    if result.returncode != 0:\n        detail = result.stderr.strip() or \"git diff failed\"\n        raise SensorError(\n            \"could not inspect unstaged changes: {}\".format(detail)\n        )\n    return parse_name_status(result.stdout)\n\n\ndef check_unstaged_changes(root, base):\n    issues = []\n    for status, path in unstaged_entries(root):\n        status_name = STATUS_NAMES.get(status, status)\n        undo = \"git add -- {}\".format(shlex.quote(path))\n        issues.append(\n            Issue(\n                rule=\"snapshot - index\",\n                summary=\"unstaged change is not in the index\",\n                where=path,\n                found=\"{} in the working tree, not staged\".format(status_name),\n                expected=\"all changes staged with git add before running \"\n                \"the sensor\",\n                undo=undo,\n            )\n        )\n    return issues\n\n\ndef check_file_scope(root, base):\n    issues = []\n\n    entries = []\n    for status, path in diff_name_status(root, base):\n        entries.append((status, path, \"worktree\"))\n    for status, path in diff_name_status(root, base, cached=True):\n        entries.append((status, path, \"index\"))\n\n    untracked = run_tool(\n        [GIT, \"ls-files\", \"--others\", \"--exclude-standard\", \"-z\"],\n        cwd=root,\n    )\n    if untracked.returncode != 0:\n        detail = untracked.stderr.strip() or \"git ls-files failed\"\n        raise SensorError(\n            \"could not inspect untracked files: {}\".format(detail)\n        )\n    for path in untracked.stdout.split(\"\\0\"):\n        if path:\n            entries.append((\"A\", path, \"untracked\"))\n\n    grouped = {}\n    for status, path, origin in entries:\n        if path in ALLOWED_FILES:\n            continue\n        grouped.setdefault(path, []).append((status, origin))\n\n    for path in sorted(grouped):\n        records = grouped[path]\n        statuses = sorted({status for status, _ in records})\n        origins = sorted({origin for _, origin in records})\n        status_names = [\n            STATUS_NAMES.get(status, status) for status in statuses\n        ]\n        if \"A\" in statuses or \"C\" in statuses:\n            if \"index\" in origins or \"worktree\" in origins:\n                undo = \"git rm -f -- {}\".format(shlex.quote(path))\n            else:\n                undo = \"rm -- {}\".format(shlex.quote(path))\n        else:\n            undo = \"git checkout {} -- {}\".format(\n                base, shlex.quote(path)\n            )\n        issues.append(\n            Issue(\n                rule=\"rule 5 - file scope\",\n                summary=\"file outside the allowed scope has changes\",\n                where=path,\n                found=\"{} ({})\".format(\n                    \", \".join(status_names), \", \".join(origins)\n                ),\n                expected=\"only plugin/src/ProcessorChain.cpp and \"\n                \"plugin/include/Processor.h may change\",\n                undo=undo,\n            )\n        )\n    return issues\n\n\ndef added_lines_with_suppressions(root, base, cached=False):\n    args = [GIT, \"diff\"]\n    if cached:\n        args.append(\"--cached\")\n    args.extend(\n        [\n            \"--no-renames\",\n            \"--no-ext-diff\",\n            \"--no-color\",\n            \"--unified=0\",\n            \"--no-prefix\",\n            base,\n            \"--\",\n        ]\n    )\n    result = run_tool(args, cwd=root)\n    if result.returncode != 0:\n        detail = result.stderr.strip() or \"git diff failed\"\n        raise SensorError(\n            \"could not inspect added lines: {}\".format(detail)\n        )\n\n    findings = []\n    current_file = None\n    in_hunk = False\n    new_line = 0\n\n    for line in result.stdout.splitlines():\n        if line.startswith(\"diff --git \"):\n            current_file = None\n            in_hunk = False\n            continue\n        if not in_hunk and line.startswith(\"+++ \"):\n            path = line[4:]\n            current_file = None if path == \"/dev/null\" else path\n            continue\n        if line.startswith(\"@@\"):\n            match = HUNK_RE.match(line)\n            if match:\n                new_line = int(match.group(1))\n                in_hunk = True\n            else:\n                in_hunk = False\n            continue\n        if not in_hunk or current_file is None:\n            continue\n        if line.startswith(\"+\"):\n            content = line[1:]\n            if NOLINT_RE.search(content) or PRAGMA_DIAGNOSTIC_RE.search(\n                content\n            ):\n                findings.append((current_file, new_line, content.strip()))\n            new_line += 1\n        elif line.startswith(\"-\"):\n            continue\n        elif line.startswith(\"\\\\\"):\n            continue\n        else:\n            new_line += 1\n\n    return findings\n\n\ndef check_suppressions(root, base):\n    issues = []\n    findings = []\n    findings.extend(added_lines_with_suppressions(root, base))\n    findings.extend(added_lines_with_suppressions(root, base, cached=True))\n    seen = set()\n    for path, line_no, content in findings:\n        key = (path, line_no, content)\n        if key in seen:\n            continue\n        seen.add(key)\n        if NOLINT_RE.search(content):\n            directive = NOLINT_RE.search(content).group(0)\n            kind = \"NOLINT directive\"\n        else:\n            directive = PRAGMA_DIAGNOSTIC_RE.search(content).group(0)\n            kind = \"diagnostic pragma\"\n        issues.append(\n            Issue(\n                rule=\"rule 4 - suppression directives\",\n                summary=\"added line contains a {}\".format(kind),\n                where=\"{}:{}\".format(path, line_no),\n                found=\"{} in: {}\".format(directive, content),\n                expected=\"no added NOLINT directive or \"\n                \"#pragma clang/GCC diagnostic\",\n            )\n        )\n    return issues\n\n\ndef combined_output(result):\n    parts = []\n    if result.stdout:\n        parts.append(result.stdout)\n    if result.stderr:\n        parts.append(result.stderr)\n    return \"\".join(parts)\n\n\ndef tail_lines(output, limit=OUTPUT_LIMIT):\n    lines = [line.rstrip() for line in output.splitlines()]\n    while lines and not lines[-1]:\n        lines.pop()\n    return lines[-limit:]\n\n\ndef check_build_directory(root):\n    cache = os.path.join(root, \"build\", \"CMakeCache.txt\")\n    if not os.path.isfile(cache):\n        raise SensorError(\n            \"build/ is not configured; configure it with: \"\n            \"{} -B build -S . -DCMAKE_BUILD_TYPE=Release\".format(CMAKE)\n        )\n\n\ndef read_cmake_cache(root):\n    check_build_directory(root)\n    cache = os.path.join(root, \"build\", \"CMakeCache.txt\")\n    values = {}\n    try:\n        with open(cache, \"r\", encoding=\"utf-8\", errors=\"replace\") as handle:\n            for line in handle:\n                match = re.match(r\"^([A-Za-z0-9_]+):[^=]*=(.*)$\", line.rstrip(\"\\n\"))\n                if match:\n                    values[match.group(1)] = match.group(2)\n    except OSError as exc:\n        raise SensorError(\n            \"could not read build/CMakeCache.txt: {}\".format(exc)\n        )\n\n    build_type = values.get(\"CMAKE_BUILD_TYPE\", \"\")\n    if not build_type:\n        raise SensorError(\n            \"CMAKE_BUILD_TYPE is not set in build/CMakeCache.txt; \"\n            \"configure it with: {} -B build -S . \"\n            \"-DCMAKE_BUILD_TYPE=Release\".format(CMAKE)\n        )\n    return build_type, values.get(\"CMAKE_GENERATOR\", \"\")\n\n\ndef test_binaries(root):\n    build_type, generator = read_cmake_cache(root)\n    dsp_tests = os.path.join(\n        root,\n        \"build\",\n        \"test\",\n        \"DspTests_artefacts\",\n        build_type,\n        \"DspTests\",\n    )\n    if \"Xcode\" in generator or \"Multi-Config\" in generator:\n        eq_pinch_tests = os.path.join(\n            root, \"build\", \"test\", build_type, \"EqPinchTests\"\n        )\n    else:\n        eq_pinch_tests = os.path.join(\n            root, \"build\", \"test\", \"EqPinchTests\"\n        )\n    return [\n        (\"DspTests\", dsp_tests, EXPECTED_DSP_TESTS, True),\n        (\"EqPinchTests\", eq_pinch_tests, None, False),\n    ]\n\n\ndef remove_binary(path):\n    try:\n        os.remove(path)\n    except FileNotFoundError:\n        return\n    except OSError as exc:\n        raise SensorError(\n            \"could not remove stale test binary {}: {}\".format(path, exc)\n        )\n\n\ndef check_build(root, binaries):\n    for _, path, _, _ in binaries:\n        remove_binary(path)\n    jobs = str(os.cpu_count() or 1)\n    result = run_tool(\n        [\n            CMAKE,\n            \"--build\",\n            \"build\",\n            \"--target\",\n            \"DspTests\",\n            \"EqPinchTests\",\n            \"-j{}\".format(jobs),\n        ],\n        cwd=root,\n    )\n    if result.returncode == 0:\n        return [\n            \"build: DspTests and EqPinchTests built successfully\"\n        ], []\n\n    output = combined_output(result)\n    errors = [\n        line.rstrip()\n        for line in output.splitlines()\n        if COMPILER_ERROR_RE.search(line)\n    ]\n    if errors:\n        errors = errors[:20]\n    else:\n        errors = tail_lines(output)\n    notes = [\"build output:\"] + errors\n    return [], [\n        Issue(\n            rule=\"rule 3 - build\",\n            summary=\"DspTests and EqPinchTests failed to build\",\n            where=\"build/\",\n            found=\"cmake --build exited with code {}\".format(\n                result.returncode\n            ),\n            expected=\"both test targets build successfully\",\n            notes=notes,\n        )\n    ]\n\n\ndef parse_test_count(output):\n    for line in output.splitlines():\n        match = TEST_COUNT_RE.match(line)\n        if match:\n            return int(match.group(1))\n    return None\n\n\ndef parse_failed_tests(output):\n    failed = []\n    for line in output.splitlines():\n        if \"listed below:\" in line:\n            continue\n        match = FAILED_TEST_RE.match(line)\n        if not match:\n            continue\n        name = match.group(1)\n        if name.isdigit() or name in failed:\n            continue\n        failed.append(name)\n    return failed\n\n\ndef parse_failure_lines(output):\n    lines = []\n    for line in output.splitlines():\n        if FAILURE_LINE_RE.match(line):\n            lines.append(line.strip())\n    return lines\n\n\ndef signal_name(returncode):\n    number = -returncode\n    try:\n        return signal.Signals(number).name\n    except ValueError:\n        return \"signal {}\".format(number)\n\n\ndef timeout_output(exc):\n    parts = []\n    for value in (\n        getattr(exc, \"stdout\", None),\n        getattr(exc, \"stderr\", None),\n    ):\n        if not value:\n            continue\n        if isinstance(value, bytes):\n            value = value.decode(\"utf-8\", \"replace\")\n        parts.append(value)\n    return \"\".join(parts)\n\n\ndef last_run_line(output):\n    last = None\n    for line in output.splitlines():\n        match = RUN_TEST_RE.match(line)\n        if match:\n            last = match.group(1)\n    return last\n\n\ndef run_test_process(root, path, extra_args):\n    try:\n        result = run_tool(\n            [path] + extra_args,\n            cwd=root,\n            timeout=TEST_TIMEOUT_SECONDS,\n        )\n        return result, None\n    except subprocess.TimeoutExpired as exc:\n        return None, exc\n\n\ndef run_test_binary(root, name, path, expected_count, use_gtest_args):\n    extra_args = [\"--gtest_color=no\"] if use_gtest_args else []\n    result, timeout_exc = run_test_process(root, path, extra_args)\n    if timeout_exc is not None:\n        notes = []\n        output = timeout_output(timeout_exc)\n        if output:\n            notes = [\"last output:\"] + tail_lines(output)\n        return [], [\n            Issue(\n                rule=\"rule 3 - tests\",\n                summary=\"{} timed out\".format(name),\n                where=path,\n                found=\"did not finish within 15 minutes\",\n                expected=\"complete within 15 minutes\",\n                notes=notes,\n            )\n        ]\n\n    output = combined_output(result)\n    count = parse_test_count(output)\n\n    if result.returncode < 0:\n        signum = -result.returncode\n        notes = []\n        run_line = last_run_line(output)\n        if run_line:\n            notes.append(\"last [ RUN ]: {}\".format(run_line))\n        notes.extend([\"last output:\"] + tail_lines(output))\n        return [], [\n            Issue(\n                rule=\"rule 3 - tests\",\n                summary=\"{} terminated by a signal\".format(name),\n                where=path,\n                found=\"{} ({})\".format(signal_name(result.returncode), signum),\n                expected=\"clean exit{}\".format(\n                    \" and {} tests\".format(expected_count)\n                    if expected_count is not None\n                    else \"\"\n                ),\n                notes=notes,\n            )\n        ]\n\n    failed = parse_failed_tests(output)\n    failure_lines = parse_failure_lines(output)\n    count_wrong = expected_count is not None and count != expected_count\n    if result.returncode != 0 or count_wrong:\n        notes = []\n        if failed:\n            notes.extend(\"failed test: {}\".format(item) for item in failed[:40])\n            if len(failed) > 40:\n                notes.append(\n                    \"... {} more failed tests\".format(len(failed) - 40)\n                )\n        if failure_lines:\n            notes.extend(failure_lines[:40])\n            if len(failure_lines) > 40:\n                notes.append(\n                    \"... {} more failure lines\".format(\n                        len(failure_lines) - 40\n                    )\n                )\n        if not notes:\n            notes = [\"last output:\"] + tail_lines(output)\n\n        if (\n            result.returncode != 0\n            and not count_wrong\n            and set(failed) == set(FLAKY_TESTS)\n            and len(failed) == 1\n        ):\n            flaky_name = failed[0]\n            retry_notes = []\n            passed_attempt = None\n            for attempt in range(1, 3):\n                retry_result, retry_timeout = run_test_process(\n                    root,\n                    path,\n                    [\n                        \"--gtest_color=no\",\n                        \"--gtest_filter={}\".format(flaky_name),\n                    ],\n                )\n                if retry_timeout is not None:\n                    retry_notes.append(\n                        \"isolated retry {}: timed out after 15 minutes\".format(\n                            attempt\n                        )\n                    )\n                    continue\n                retry_output = combined_output(retry_result)\n                retry_count = parse_test_count(retry_output)\n                if retry_result.returncode == 0 and retry_count == 1:\n                    passed_attempt = attempt\n                    break\n                retry_notes.append(\n                    \"isolated retry {}: exit code {}\".format(\n                        attempt, retry_result.returncode\n                    )\n                )\n            if passed_attempt is not None:\n                if count is None:\n                    fact = \"{}: passed\".format(name)\n                else:\n                    fact = \"{}: {}/{} passed\".format(name, count, count)\n                fact += \"; flaky {} passed on isolated retry {}\".format(\n                    flaky_name, passed_attempt\n                )\n                return [fact], []\n            notes.extend(retry_notes)\n\n        found = []\n        if result.returncode != 0:\n            found.append(\"exit code {}\".format(result.returncode))\n        if count is None:\n            found.append(\"test count not reported\")\n        elif count_wrong:\n            found.append(\"{} tests ran\".format(count))\n        if not found:\n            found.append(\"tests failed\")\n        expected = \"clean exit\"\n        if expected_count is not None:\n            expected += \" and exactly {} tests\".format(expected_count)\n        return [], [\n            Issue(\n                rule=\"rule 3 - tests\",\n                summary=\"{} failed\".format(name),\n                where=path,\n                found=\", \".join(found),\n                expected=expected,\n                notes=notes,\n            )\n        ]\n\n    if count is None:\n        fact = \"{}: passed\".format(name)\n    else:\n        fact = \"{}: {}/{} passed\".format(name, count, count)\n    return [fact], []\n\n\ndef check_tests(root, binaries):\n    facts = []\n    issues = []\n    for name, path, expected_count, use_gtest_args in binaries:\n        if not os.path.isfile(path) or not os.access(path, os.X_OK):\n            issues.append(\n                Issue(\n                    rule=\"rule 3 - tests\",\n                    summary=\"{} binary not found after build\".format(name),\n                    where=path,\n                    found=\"the expected binary is missing or not executable\",\n                    expected=\"the build target produces the binary at \"\n                    \"this exact path\",\n                )\n            )\n            continue\n        test_facts, test_issues = run_test_binary(\n            root, name, path, expected_count, use_gtest_args\n        )\n        facts.extend(test_facts)\n        issues.extend(test_issues)\n    return facts, issues\n\n\ndef check_build_and_tests(root):\n    binaries = test_binaries(root)\n    facts, issues = check_build(root, binaries)\n    if issues:\n        return facts, issues, False\n    test_facts, test_issues = check_tests(root, binaries)\n    facts.extend(test_facts)\n    issues.extend(test_issues)\n    return facts, issues, True\n\n\ndef read_base_file(root, base, path):\n    result = run_tool(\n        [GIT, \"show\", \"{}:{}\".format(base, path)],\n        cwd=root,\n    )\n    if result.returncode != 0:\n        detail = result.stderr.strip() or \"git show failed\"\n        raise SensorError(\n            \"could not read {} from base {}: {}\".format(\n                path, base, detail\n            )\n        )\n    return result.stdout\n\n\ndef relative_path(root, path):\n    if os.path.isabs(path):\n        try:\n            path = os.path.relpath(path, root)\n        except ValueError:\n            pass\n    return path.replace(os.sep, \"/\")\n\n\ndef parse_clang_tidy_output(root, output):\n    diagnostics = []\n    seen = set()\n    current = None\n    for line in output.splitlines():\n        match = DIAGNOSTIC_RE.match(line)\n        if not match:\n            continue\n        path = relative_path(root, match.group(1))\n        line_no = int(match.group(2))\n        column = int(match.group(3))\n        severity = match.group(4)\n        message = match.group(5)\n        if severity == \"note\":\n            if current is not None:\n                current.notes.append(\n                    \"{}:{}: {}\".format(path, line_no, message)\n                )\n            continue\n\n        check = None\n        suffix = CHECK_SUFFIX_RE.match(message)\n        if suffix:\n            message = suffix.group(1)\n            check = suffix.group(2)\n        diagnostic = Diagnostic(\n            path,\n            line_no,\n            column,\n            severity,\n            message,\n            check,\n        )\n        key = (\n            diagnostic.path,\n            diagnostic.line,\n            diagnostic.column,\n            diagnostic.severity,\n            diagnostic.check,\n            diagnostic.message,\n        )\n        if key in seen:\n            current = None\n            continue\n        seen.add(key)\n        diagnostics.append(diagnostic)\n        current = diagnostic\n    return diagnostics\n\n\ndef run_clang_tidy(root, config):\n    result = run_tool(\n        [\n            CLANG_TIDY,\n            \"-p\",\n            \"build\",\n            \"--config={}\".format(config),\n            \"plugin/src/ProcessorChain.cpp\",\n        ],\n        cwd=root,\n    )\n    output = combined_output(result)\n    diagnostics = parse_clang_tidy_output(root, output)\n\n    errors = [\n        diagnostic\n        for diagnostic in diagnostics\n        if diagnostic.severity == \"error\"\n    ]\n    if errors:\n        notes = [\n            \"{}:{}: {}\".format(item.path, item.line, item.message)\n            for item in errors[:10]\n        ]\n        raise SensorError(\n            \"clang-tidy reported errors: {}\".format(\"; \".join(notes))\n        )\n    if result.returncode != 0 and not diagnostics:\n        detail = \" | \".join(tail_lines(output))\n        raise SensorError(\n            \"clang-tidy failed with exit code {}: {}\".format(\n                result.returncode, detail\n            )\n        )\n    return diagnostics\n\n\ndef complexity_kind(diagnostic):\n    if diagnostic.check != \"readability-function-cognitive-complexity\":\n        return None\n    function = COGNITIVE_FUNCTION_RE.match(diagnostic.message)\n    if function:\n        return (\"function\", function.group(1), int(function.group(2)))\n    lambda_match = COGNITIVE_LAMBDA_RE.match(diagnostic.message)\n    if lambda_match:\n        return (\"lambda\", None, int(lambda_match.group(1)))\n    return None\n\n\ndef complexity_notes(diagnostic):\n    if not diagnostic.notes:\n        return []\n    notes = [\"increments:\"] + diagnostic.notes[:COMPLEXITY_NOTE_LIMIT]\n    if len(diagnostic.notes) > COMPLEXITY_NOTE_LIMIT:\n        notes.append(\n            \"... {} more increment notes\".format(\n                len(diagnostic.notes) - COMPLEXITY_NOTE_LIMIT\n            )\n        )\n    return notes\n\n\ndef find_get_chain_state_definition(root):\n    for path in ALLOWED_FILES:\n        try:\n            with open(\n                os.path.join(root, path),\n                \"r\",\n                encoding=\"utf-8\",\n                errors=\"replace\",\n            ) as handle:\n                text = handle.read()\n        except OSError:\n            continue\n        match = GET_CHAIN_STATE_RE.search(text)\n        if match:\n            line = text.count(\"\\n\", 0, match.start()) + 1\n            return path, line\n    return None\n\n\ndef check_get_chain_state_complexity(root, diagnostics):\n    matches = []\n    for diagnostic in diagnostics:\n        kind = complexity_kind(diagnostic)\n        if (\n            kind\n            and kind[0] == \"function\"\n            and diagnostic.path == GET_CHAIN_STATE_FILE\n            and kind[1] == GET_CHAIN_STATE_NAME\n        ):\n            matches.append((kind[2], diagnostic))\n\n    if matches:\n        value, diagnostic = max(matches, key=lambda item: item[0])\n        if value <= COMPLEXITY_LIMIT:\n            return [\n                \"getChainState: cognitive complexity {} (limit {})\".format(\n                    value, COMPLEXITY_LIMIT\n                )\n            ], []\n        return [], [\n            Issue(\n                rule=\"rule 1 - getChainState complexity\",\n                summary=\"getChainState is above the complexity limit\",\n                where=\"{}:{}\".format(diagnostic.path, diagnostic.line),\n                found=\"cognitive complexity {} (limit {})\".format(\n                    value, COMPLEXITY_LIMIT\n                ),\n                expected=\"cognitive complexity <= {}\".format(\n                    COMPLEXITY_LIMIT\n                ),\n                notes=complexity_notes(diagnostic),\n            )\n        ]\n\n    definition = find_get_chain_state_definition(root)\n    if definition is not None:\n        path, line = definition\n        return [\n            \"getChainState: cognitive complexity 0 (limit {}) at {}:{}\".format(\n                COMPLEXITY_LIMIT, path, line\n            )\n        ], []\n\n    return [], [\n        Issue(\n            rule=\"rule 1 - getChainState complexity\",\n            summary=\"getChainState definition was not found\",\n            where=GET_CHAIN_STATE_FILE,\n            found=\"no cognitive complexity alert and no definition matching \"\n            \"TONE3000Processor::getChainState(\",\n            expected=\"the function exists and its cognitive complexity \"\n            \"is <= {}\".format(COMPLEXITY_LIMIT),\n        )\n    ]\n\n\ndef parse_baseline(text):\n    complexity = {}\n    alerts = {}\n    for line_no, line in enumerate(text.splitlines(), 1):\n        stripped = line.strip()\n        if not stripped or stripped.startswith(\"#\"):\n            continue\n        parts = stripped.split(\"\\t\")\n        if len(parts) != 4:\n            raise SensorError(\n                \"invalid baseline line {}: {}\".format(line_no, stripped)\n            )\n        kind, first, second, value_text = parts\n        try:\n            value = int(value_text)\n        except ValueError:\n            raise SensorError(\n                \"invalid baseline value on line {}: {}\".format(\n                    line_no, stripped\n                )\n            )\n        if kind == \"complexity\":\n            complexity.setdefault((first, second), []).append(value)\n        elif kind == \"alert\":\n            alerts[(first, second)] = value\n        else:\n            raise SensorError(\n                \"invalid baseline kind on line {}: {}\".format(\n                    line_no, kind\n                )\n            )\n    return complexity, alerts\n\n\ndef check_new_alerts(root, diagnostics, baseline_text):\n    baseline_complexity, baseline_alerts = parse_baseline(baseline_text)\n    issues = []\n\n    functions_by_file = {}\n    function_entries = []\n    lambda_entries = []\n    for diagnostic in diagnostics:\n        kind = complexity_kind(diagnostic)\n        if not kind:\n            continue\n        if kind[0] == \"function\":\n            functions_by_file.setdefault(diagnostic.path, []).append(\n                (diagnostic.line, kind[1])\n            )\n            if not (\n                diagnostic.path == GET_CHAIN_STATE_FILE\n                and kind[1] == GET_CHAIN_STATE_NAME\n            ):\n                function_entries.append(\n                    (diagnostic.path, kind[1], kind[2], diagnostic)\n                )\n        else:\n            lambda_entries.append((diagnostic, kind[2]))\n\n    for diagnostic, value in lambda_entries:\n        containing = None\n        for line, name in functions_by_file.get(diagnostic.path, []):\n            if line < diagnostic.line and (\n                containing is None or line > containing[0]\n            ):\n                containing = (line, name)\n        if (\n            containing is not None\n            and diagnostic.path == GET_CHAIN_STATE_FILE\n            and containing[1] == GET_CHAIN_STATE_NAME\n        ):\n            continue\n        if value > COMPLEXITY_LIMIT:\n            issues.append(\n                Issue(\n                    rule=\"rule 2 - new alerts\",\n                    summary=\"lambda is above the complexity limit\",\n                    where=\"{}:{}\".format(diagnostic.path, diagnostic.line),\n                    found=\"lambda cognitive complexity {}\".format(value),\n                    expected=\"lambda cognitive complexity <= {}\".format(\n                        COMPLEXITY_LIMIT\n                    ),\n                    notes=complexity_notes(diagnostic),\n                )\n            )\n\n    grouped = {}\n    for path, name, value, diagnostic in function_entries:\n        if value > COMPLEXITY_LIMIT:\n            grouped.setdefault((path, name), []).append((value, diagnostic))\n\n    for key in sorted(grouped):\n        path, name = key\n        entries = sorted(grouped[key], key=lambda item: item[0])\n        baseline_values = sorted(baseline_complexity.get(key, []))\n        if not baseline_values:\n            for value, diagnostic in entries:\n                issues.append(\n                    Issue(\n                        rule=\"rule 2 - new alerts\",\n                        summary=\"new function is above the complexity limit\",\n                        where=\"{}:{}\".format(path, diagnostic.line),\n                        found=\"{} has cognitive complexity {}\".format(\n                            name, value\n                        ),\n                        expected=\"function is in the baseline or its \"\n                        \"complexity is <= {}\".format(COMPLEXITY_LIMIT),\n                        notes=complexity_notes(diagnostic),\n                    )\n                )\n            continue\n\n        for index, (value, diagnostic) in enumerate(entries):\n            if index < len(baseline_values):\n                limit = baseline_values[index]\n                if value > limit:\n                    issues.append(\n                        Issue(\n                            rule=\"rule 2 - new alerts\",\n                            summary=\"function complexity increased above \"\n                            \"the baseline\",\n                            where=\"{}:{}\".format(path, diagnostic.line),\n                            found=\"{} has cognitive complexity {} \"\n                            \"(baseline {})\".format(name, value, limit),\n                            expected=\"cognitive complexity <= {}\".format(\n                                limit\n                            ),\n                            notes=complexity_notes(diagnostic),\n                        )\n                    )\n            else:\n                issues.append(\n                    Issue(\n                        rule=\"rule 2 - new alerts\",\n                        summary=\"new overload is above the complexity limit\",\n                        where=\"{}:{}\".format(path, diagnostic.line),\n                        found=\"{} has cognitive complexity {} beyond the \"\n                        \"baseline list\".format(name, value),\n                        expected=\"new overloads have cognitive complexity \"\n                        \"<= {}\".format(COMPLEXITY_LIMIT),\n                        notes=complexity_notes(diagnostic),\n                    )\n                )\n\n    alert_diagnostics = {}\n    for diagnostic in diagnostics:\n        if diagnostic.severity != \"warning\" or not diagnostic.check:\n            continue\n        if not (\n            diagnostic.check.startswith(\"bugprone-\")\n            or diagnostic.check.startswith(\"performance-\")\n        ):\n            continue\n        key = (diagnostic.check, diagnostic.path)\n        alert_diagnostics.setdefault(key, []).append(diagnostic)\n\n    for key in sorted(alert_diagnostics):\n        check, path = key\n        current = alert_diagnostics[key]\n        baseline_count = baseline_alerts.get(key, 0)\n        if len(current) <= baseline_count:\n            continue\n        notes = [\n            \"{}:{}\".format(item.path, item.line)\n            for item in current[:20]\n        ]\n        if len(current) > 20:\n            notes.append(\"... {} more alerts\".format(len(current) - 20))\n        issues.append(\n            Issue(\n                rule=\"rule 2 - new alerts\",\n                summary=\"new {} alerts\".format(check),\n                where=path,\n                found=\"{} alerts (baseline {})\".format(\n                    len(current), baseline_count\n                ),\n                expected=\"at most {} alerts\".format(baseline_count),\n                notes=notes,\n            )\n        )\n\n    return issues\n\n\ndef check_clang_tidy(root, base):\n    config = read_base_file(\n        root, base, \"tools/quality-sensor/clang-tidy.yaml\"\n    )\n    baseline = read_base_file(\n        root, base, \"tools/quality-sensor/baseline.txt\"\n    )\n    diagnostics = run_clang_tidy(root, config)\n    complexity_facts, complexity_issues = check_get_chain_state_complexity(\n        root, diagnostics\n    )\n    alert_issues = check_new_alerts(root, diagnostics, baseline)\n    facts = complexity_facts\n    if not alert_issues:\n        facts.append(\"baseline: no new clang-tidy alerts\")\n    return facts, complexity_issues + alert_issues\n\n\ndef main():\n    try:\n        root = find_repo_root()\n        base = find_base_commit(root)\n    except SensorError as exc:\n        print(\"quality sensor: ERROR\", file=sys.stderr)\n        print(str(exc), file=sys.stderr)\n        return 2\n\n    issues = []\n    facts = []\n    try:\n        issues.extend(check_unstaged_changes(root, base))\n        issues.extend(check_file_scope(root, base))\n        issues.extend(check_suppressions(root, base))\n        build_facts, build_issues, build_ok = check_build_and_tests(root)\n        facts.extend(build_facts)\n        issues.extend(build_issues)\n        if build_ok:\n            analysis_facts, analysis_issues = check_clang_tidy(\n                root, base\n            )\n            facts.extend(analysis_facts)\n            issues.extend(analysis_issues)\n    except SensorError as exc:\n        print(\"quality sensor: ERROR\", file=sys.stderr)\n        print(str(exc), file=sys.stderr)\n        return 2\n\n    if issues:\n        print(\"quality sensor: FAIL\")\n        print(\"base commit: {}\".format(base))\n        if facts:\n            print()\n            print(\"checks that passed:\")\n            for fact in facts:\n                print(\"  {}\".format(fact))\n        print()\n        for index, issue in enumerate(issues):\n            if index:\n                print()\n            print(issue.render())\n        print()\n        print(\"{} problem(s) found\".format(len(issues)))\n        return 1\n\n    print(\"quality sensor: PASS\")\n    print(\"base commit: {}\".format(base))\n    for fact in facts:\n        print(fact)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nbaseline.txt\ncheck.py\nclang-tidy.yaml\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734186430,
+            "ran": 1797734186617,
+            "completed": 1797734186690
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 7851,
+        "output": 70,
+        "reasoning": 24,
+        "cache": {
+          "read": 10240,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914ebefe001REaItdIsg6BlkA",
+      "time": {
+        "created": 1797734186751,
+        "firstToken": 1797734188108,
+        "streamed": 1797734189308,
+        "completed": 1797734189421
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_300d8faa9dfd4b82b5d84f48",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && cat tools/quality-sensor/clang-tidy.yaml && grep -n \"ProcessorChain.cpp\" tools/quality-sensor/baseline.txt"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Checks: '-*,readability-function-cognitive-complexity,bugprone-*,-bugprone-easily-swappable-parameters,performance-*'\nHeaderFilterRegex: '(^|.*/)plugin/include/Processor\\.h$'\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 0\n  readability-function-cognitive-complexity.DescribeBasicIncrements: true\n2:complexity\tplugin/src/ProcessorChain.cpp\tmakeToneSummary\t25\n3:complexity\tplugin/src/ProcessorChain.cpp\trefreshToneMetadata\t16\n4:alert\tbugprone-unchecked-optional-access\tplugin/src/ProcessorChain.cpp\t2\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734188777,
+            "ran": 1797734189306,
+            "completed": 1797734189365
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_75693ab9a4844795b7e01eee",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && sed -n '180,300p' plugin/include/Processor.h"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "  // path identical.\n  static juce::String localFileNameFromUrl(const juce::URL& url);\n  // Replace the tone of an existing block in place. Keeps the block's chain\n  // position and user params (enabled/gains/mix); the new tone's first model\n  // is queued for background loading.\n  bool swapTone(const std::string& blockId, const juce::String& toneJsonString);\n  // Audition: play a tone in the chain without making it part of the chain\n  // (the tone browser's play button). `targetId` is where the tone would\n  // land if chosen: an insert slot (the tone plays from a block in that\n  // slot) or a tone block (the tone plays in place of that block's own,\n  // with the block's params and EQ). Beginning again while one is up\n  // re-tones the same block, whatever `targetId` says, so stepping through\n  // tones hands over engine to engine like a model switch.\n  //\n  // The auditioned tone is heard and nothing else: chain snapshots (DAW\n  // state, presets, undo history) keep describing the chain as it was, see\n  // `committedBlock`. commitAudition makes it the chain's tone, as the one\n  // undo step loadTone / swapTone would have recorded; cancelAudition puts\n  // the slot or the block's own tone back (its model reloads from the bytes\n  // held meanwhile, no network). A whole-chain restore (preset, undo, DAW\n  // state) drops an audition in passing. Each returns whether it applied;\n  // the audition's block rides getChainState as `auditionBlockId`.\n  bool beginAudition(const juce::String& toneJsonString, const std::string& targetId);\n  bool commitAudition();\n  bool cancelAudition();\n  // Best-effort tone metadata re-sync: merge a fresh /tones/{id} API payload\n  // into every non-local block holding that tone (every lane). The stored\n  // models array is preserved per block (native persists only the active\n  // model, and its model_url backs retries/reloads); everything else (title,\n  // artwork, counts, url, ...) is taken from the fresh payload. Purely\n  // metadata: params, activeModelId and engines are untouched, and no undo\n  // step is recorded. The revision only bumps when something actually\n  // changed, so an identical payload is a true no-op. Returns whether any\n  // block changed.\n  bool refreshToneMetadata(const juce::String& toneJsonString);\n  // Switch the block's active model. Native only stores the active model, so\n  // `modelData` (JSON object with id/name/model_url, paged in from the API by\n  // the UI) is required and becomes the tone's new sole stored model.\n  bool switchModel(const std::string& blockId, int modelId, const juce::var& modelData);\n  // Retry a failed model download (block.loadFailed): clears the flag and\n  // re-queues the block's active model through the background loader. The\n  // simplest recovery when tone3000.com was unreachable mid-load.\n  bool retryModelLoad(const std::string& blockId);\n  bool removeChainBlock(const std::string& blockId);\n  bool reorderChainBlocks(const std::vector<std::string>& newOrder);\n  // Move a block into another live lane (\"left\", \"right\", \"head\", \"tail\")\n  // at the given index: the drag across lanes. Engines move with the block.\n  // Empty slots cross lanes only on a routed rig (branched or merged).\n  bool moveBlockToChain(const std::string& blockId, const juce::String& side, int index);\n  // Clone a tone block (model, EQ, gains, mix, every persisted setting)\n  // into `side` at `index` (absolute lane index, inserts included). A clone\n  // landing on an insert slot consumes it (paste into an empty tile);\n  // anywhere else it splices in like a cross-lane drop. The clone gets a\n  // fresh id and its own engines, loaded cache-first from the source's\n  // in-memory model bytes (no network). Returns the new id, \"\" on failure.\n  std::string duplicateChainBlock(const std::string& sourceBlockId, const juce::String& side,\n                                  int index);\n  // In-app block clipboard (Copy on a tone tile / Paste on an insert slot).\n  // Copy stores a self-contained snapshot (the serializeBlockSettings tree +\n  // the block's in-memory model bytes) on this instance, so paste keeps\n  // working after the source block is gone: preset switches, undo, deleting\n  // the copied block. Not undoable; bumps the revision so `canPasteBlock`\n  // (getChainState) reaches the UI. Returns false for stale/insert ids.\n  bool copyChainBlock(const std::string& blockId);\n  // Rebuild a block from the clipboard snapshot into `side` at `index` (same\n  // landing rules as duplicateChainBlock: an insert slot there is consumed,\n  // anywhere else splices in). The paste gets a fresh id and loads its model\n  // cache-first from the copied bytes. Returns the new id, \"\" on failure\n  // (empty clipboard, or the right lane while mono).\n  std::string pasteChainBlock(const juce::String& side, int index);\n\n  // TONE3000 OAuth access token and the API origin it was issued for\n  // (`https://www.tone3000.com`). Updated by the UI after the Select flow and\n  // again on every refresh. `fetchModelFromUrl` attaches it as a Bearer header\n  // only to URLs on that origin: a preset's `model_url` is untrusted input.\n  void setAccessToken(const juce::String& token, const juce::String& apiOrigin);\n  juce::String getAccessToken() const;\n  // The Bearer header `fetchModelFromUrl` sends to `modelUrl`: empty unless the\n  // token is set and the URL starts with `apiOrigin` (or the bare domain of a\n  // www origin) followed by a path.\n  static juce::String authorizationHeaderFor(const juce::String& modelUrl,\n                                             const juce::String& token,\n                                             const juce::String& apiOrigin);\n  \n  // Background loading (called by thread pool jobs)\n  void loadToneInBackground(const std::string& blockId, int firstModelId,\n                            const juce::String& modelUrl, const juce::String& modelName,\n                            ChainBlockType type);\n  void switchModelInBackground(const std::string& blockId, int modelId, \n                               const juce::String& modelUrl, const juce::String& modelName);\n\n  // Chain state for the UI. `knownRevision` is the last revision the caller\n  // saw (-1 for \"give me everything\"); when the chain hasn't changed since,\n  // a minimal { revision, unchanged: true } object is returned so the UI's\n  // poll loop stays cheap.\n  juce::var getChainState(int knownRevision) const;\n  // Current chain revision, promoting any settled continuous-gesture edit\n  // into a real bump first. The UI's ChainStore polls this (an atomic read)\n  // and refetches getChainState only when it moved.\n  juce::uint32 getCurrentChainRevision() const;\n  // Single entry point for all per-block user params. Supported params:\n  // \"enabled\" (0/1), \"normalize\" (0/1), \"inputGain\", \"outputGain\", \"mix\"\n  // (normalized 0..1). Returns false for unknown blocks/params. Continuous\n  // params defer their revision bump to the end of the gesture (see\n  // deferredRevisionBump) so drag-rate calls never force full chain resyncs.\n  bool setBlockParam(const std::string& blockId, const juce::String& param, double value);\n\n  // Per-block NAM A2 size, in NAM's slimmable-size domain (0..1, clamped;\n  // 0.0 = lite, 1.0 = full; see ChainBlock::namSlimSize). Chain state like\n  // mix or the active model, so presets/undo/duplication carry each block's\n  // size. Not routed through setBlockParam because it retiers the block's\n  // loaded engine in place: weight swaps are discontinuous and the retier\n  // can hold chainMutex through a submodel prewarm, so it mute-splices the\n  // chain like a structural edit (processBlock's try-lock keeps the audio\n  // thread off the lock while the fade holds). Undoable; no-op sets never\n  // dip the audio.\n  bool setBlockSlimSize(const std::string& blockId, double slimSize);\n\n  // Per-block stereo/mono choice for a stereo IR (ChainBlock::irStereoEnabled).\n  // Chain state, undoable. Rides the chain-edit fade like setBlockSlimSize.\n  bool setBlockIrStereo(const std::string& blockId, bool stereo);\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734189092,
+            "ran": 1797734189308,
+            "completed": 1797734189366
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 8882,
+        "output": 141,
+        "reasoning": 114,
+        "cache": {
+          "read": 18176,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914ec97200133Kf8pvGRmziaC",
+      "time": {
+        "created": 1797734189428,
+        "firstToken": 1797734191044,
+        "streamed": 1797734211628,
+        "completed": 1797734211756
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_f42352d8889a4853ba638991",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && grep -n \"private:\\|protected:\\|public:\" plugin/include/Processor.h | head -30 && sed -n '250,290p' plugin/include/Processor.h"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "41:public:\n620:private:\n\n  // TONE3000 OAuth access token and the API origin it was issued for\n  // (`https://www.tone3000.com`). Updated by the UI after the Select flow and\n  // again on every refresh. `fetchModelFromUrl` attaches it as a Bearer header\n  // only to URLs on that origin: a preset's `model_url` is untrusted input.\n  void setAccessToken(const juce::String& token, const juce::String& apiOrigin);\n  juce::String getAccessToken() const;\n  // The Bearer header `fetchModelFromUrl` sends to `modelUrl`: empty unless the\n  // token is set and the URL starts with `apiOrigin` (or the bare domain of a\n  // www origin) followed by a path.\n  static juce::String authorizationHeaderFor(const juce::String& modelUrl,\n                                             const juce::String& token,\n                                             const juce::String& apiOrigin);\n  \n  // Background loading (called by thread pool jobs)\n  void loadToneInBackground(const std::string& blockId, int firstModelId,\n                            const juce::String& modelUrl, const juce::String& modelName,\n                            ChainBlockType type);\n  void switchModelInBackground(const std::string& blockId, int modelId, \n                               const juce::String& modelUrl, const juce::String& modelName);\n\n  // Chain state for the UI. `knownRevision` is the last revision the caller\n  // saw (-1 for \"give me everything\"); when the chain hasn't changed since,\n  // a minimal { revision, unchanged: true } object is returned so the UI's\n  // poll loop stays cheap.\n  juce::var getChainState(int knownRevision) const;\n  // Current chain revision, promoting any settled continuous-gesture edit\n  // into a real bump first. The UI's ChainStore polls this (an atomic read)\n  // and refetches getChainState only when it moved.\n  juce::uint32 getCurrentChainRevision() const;\n  // Single entry point for all per-block user params. Supported params:\n  // \"enabled\" (0/1), \"normalize\" (0/1), \"inputGain\", \"outputGain\", \"mix\"\n  // (normalized 0..1). Returns false for unknown blocks/params. Continuous\n  // params defer their revision bump to the end of the gesture (see\n  // deferredRevisionBump) so drag-rate calls never force full chain resyncs.\n  bool setBlockParam(const std::string& blockId, const juce::String& param, double value);\n\n  // Per-block NAM A2 size, in NAM's slimmable-size domain (0..1, clamped;\n  // 0.0 = lite, 1.0 = full; see ChainBlock::namSlimSize). Chain state like\n  // mix or the active model, so presets/undo/duplication carry each block's\n  // size. Not routed through setBlockParam because it retiers the block's\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734210963,
+            "ran": 1797734211625,
+            "completed": 1797734211702
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0eba656795c04ad38cdf527a",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && sed -n '1,80p' plugin/src/ProcessorChain.cpp && ls build && grep -n \"CMAKE_BUILD_TYPE\\|CMAKE_GENERATOR:\" build/CMakeCache.txt | head"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "#include \"Processor.h\"\n#include <algorithm>\n#include <cmath>\n\n// ####################\n// CHAIN MANAGEMENT\n// ####################\n\nbool TONE3000Processor::laneLive(ChainSide side) const {\n  switch (side) {\n    case ChainSide::Right: return stereoEnabled.load();\n    case ChainSide::Head: return chainBranch.active;\n    case ChainSide::Tail: return chainMerge.active;\n    case ChainSide::Left: break;\n  }\n  return true;\n}\n\nChainSide TONE3000Processor::activeEditSide() const {\n  return laneLive(pendingAddSide) ? pendingAddSide : ChainSide::Left;\n}\n\n// The lane loadTone inserts into: the one the UI armed before launching the\n// Select flow.\nstd::vector<std::unique_ptr<ChainBlock>>& TONE3000Processor::activeChain() {\n  return lane(activeEditSide());\n}\n\nTONE3000Processor::Lane* TONE3000Processor::editableLane(const juce::String& side) {\n  const ChainSide named = chainSideFromName(side).value_or(ChainSide::Left);\n  return laneLive(named) ? &lane(named) : nullptr;\n}\n\n// Find a block by id across all lanes (ids are globally unique).\nChainBlock* TONE3000Processor::findBlockById(const std::string& blockId) {\n  for (auto& l : lanes)\n    for (auto& b : l)\n      if (b && b->id == blockId)\n        return b.get();\n  return nullptr;\n}\n\nnamespace {\n\nbool isInsertBlock(const std::unique_ptr<ChainBlock>& b) {\n  return b != nullptr && b->type == ChainBlockType::INSERT;\n}\n\nstd::unique_ptr<ChainBlock> makeInsertBlock() {\n  return std::make_unique<ChainBlock>(juce::Uuid().toString().toStdString(), ChainBlockType::INSERT);\n}\n\n// Index of the slot `blockId` in `l` (a tone block or an insert), or -1.\nint slotIndexIn(const std::vector<std::unique_ptr<ChainBlock>>& l, const std::string& blockId) {\n  for (int i = 0; i < static_cast<int>(l.size()); ++i)\n    if (l[static_cast<size_t>(i)] != nullptr && l[static_cast<size_t>(i)]->id == blockId)\n      return i;\n  return -1;\n}\n\n}  // namespace\n\n// See the declaration for the invariant. Pure bookkeeping: no revision bump,\n// no history entry of its own.\nvoid TONE3000Processor::normalizeLaneInserts(Lane& l, int slotsBefore) {\n  int inserts = static_cast<int>(std::count_if(l.begin(), l.end(), isInsertBlock));\n  const int tones = static_cast<int>(l.size()) - inserts;\n  const int required = std::max(kMinLaneSlots - slotsBefore - tones, 1);\n\n  // Trim overshoot back-to-front so slots the user positioned stay put.\n  for (int i = static_cast<int>(l.size()) - 1; i >= 0 && inserts > required; --i) {\n    if (isInsertBlock(l[static_cast<size_t>(i)])) {\n      l.erase(l.begin() + i);\n      --inserts;\n    }\n  }\n\n  while (inserts < required) {\n    l.push_back(makeInsertBlock());\n    ++inserts;\nCMakeCache.txt\nCMakeFiles\nCPM_modules\nCTestTestfile.cmake\nMakefile\n_deps\nbin\ncmake_install.cmake\ncompile_commands.json\ncpm-package-lock.cmake\nlib\nplugin\nt3k_ui\ntest\ntools\nvst3_helpers\n67:CMAKE_BUILD_TYPE:STRING=Release\n592:CMAKE_GENERATOR:INTERNAL=Unix Makefiles\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734211271,
+            "ran": 1797734211627,
+            "completed": 1797734211700
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2379,
+        "output": 177,
+        "reasoning": 3346,
+        "cache": {
+          "read": 27136,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914f20b2001DuXB4wcae2K0az",
+      "time": {
+        "created": 1797734211764,
+        "firstToken": 1797734213501,
+        "streamed": 1797734217201,
+        "completed": 1797734217332
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_9677ad001dc64259991f4ce7",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && sed -n '600,720p' plugin/include/Processor.h && grep -n \"ChainBlock\\b\\|struct ChainBlock\\|lane(\" plugin/include/Processor.h | head -30"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "  void startAutoOffset();\n  void cancelAutoOffset();\n  juce::var pollAutoOffset();  // { state: \"idle\"|\"listening\"|\"done\"|\"timeout\", matchedMs?, polarityFlipped?, progress? }\n\n  // Location of the on-disk diagnostic log. Single source of truth shared by the\n  // FileLogger setup and the UI's \"copy/reveal logs\" actions so they never drift.\n  // macOS: ~/Library/Logs/TONE3000/TONE3000.log, Windows: %APPDATA%/TONE3000/TONE3000.log\n  static juce::File getLogFile();\n\n  // Location of the shared machine-wide settings file (multi-core, the\n  // default A2 size, the machine-default parameters), in the app-data root\n  // (AppData.h). Logged once at startup (see the constructor) so a \"settings\n  // don't persist\" report can be diagnosed straight from the log instead of\n  // guessed at.\n  static juce::File getSettingsFile();\n\n  // PropertiesFile options for the native UI's per-machine preferences\n  // (hint bar, PC numbers, cached session...); see plugin/ui/services/UiPrefs.h.\n  static juce::PropertiesFile::Options uiPreferencesOptions();\n\nprivate:\n  // One lane of blocks. `lanes` (declared below) holds one per ChainSide.\n  using Lane = std::vector<std::unique_ptr<ChainBlock>>;\n\n  // Helper methods\n  // Attenuation-only unit-energy gain for an IR file, matched to what the\n  // convolver actually runs (rate-corrected, same length cap). `maxIrFileSamples`\n  // is in the file's own sample rate, like the cap passed to loadImpulseResponse.\n  float computeIrNormalizationGain(const juce::File& irFile, size_t maxIrFileSamples);\n  juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();\n  \n  // Tone loading helpers\n  std::vector<uint8_t> fetchModelFromUrl(const juce::String& modelUrl);\n  // Cache-hit loads bypass fetchModelFromUrl, so this keeps the stash\n  // honest for local models: recreates a missing stash copy from the cached\n  // bytes and re-stamps an existing one's mtime (the GC's liveness signal).\n  void refreshLocalStashCopy(const juce::String& modelUrl, const std::vector<uint8_t>& bytes);\n  // Keeps `jpeg` in the stash under its content hash and returns that\n  // copy's URL; \"\" when the bytes are not artwork (isLocalArtwork) or the\n  // stash can't be written.\n  juce::String stashLocalArtwork(const std::vector<uint8_t>& jpeg);\n  // Shared tail of loadLocalTone / loadLocalTonePath: dedupe the stashed\n  // models by content id, synthesize the local tone JSON, and route it\n  // through swapTone (existing tone tile) or loadTone (insert slot). A\n  // folder load passes its `folder`, whose cover image becomes the tone's\n  // artwork.\n  juce::var finishLocalToneLoad(const juce::String& title,\n                                const juce::Array<juce::var>& stashedModels,\n                                const juce::String& firstError, int fileCount,\n                                const std::string& targetInsertId, const juce::File& folder = {});\n\n  /** Largest frame count the chain stage can see per boundary callback at the\n      base rate: the host max block size converted to 48 kHz frames (and never\n      below the host size, so the direct 48k path is covered too). Floors at 1\n      to avoid prepare(0). */\n  int chainBaseBlockSize() const noexcept;\n\n  /** Largest frame count the chain domain can see per callback: the base\n      block size times the current oversampling factor. */\n  int chainDomainBlockSize() const noexcept;\n\n  /** The block size IR convolvers are prepared with right now: the base\n      block capped at kIrConvolverMaxBlockSize (see ChainBlock.h). */\n  int irConvolverBlockSize() const noexcept {\n    return irConvolverBlockSizeFor(chainBaseBlockSize());\n  }\n\n  /** The effective chain rate: kChainBaseSampleRate × oversampling factor.\n      Safe from any thread (the factor is atomic; it only changes inside the\n      full re-prepare paths, never under the audio thread's feet). */\n  double chainSampleRate() const noexcept {\n    return kChainBaseSampleRate * chainOversampleFactor.load(std::memory_order_relaxed);\n  }\n\n  struct PreparedBlockModel {\n    bool success = false;\n\n    // The chain-domain block size the engines were prepared for. Prepares can\n    // race prepareToPlay at startup (restore-time loads run first), so the\n    // apply step re-prepares when this is smaller than the live domain size.\n    // (An oversampling *factor* change in flight is handled separately: NAM\n    // engines carry their phase count and get re-queued by the apply step;\n    // IR convolvers are rate-independent and always built at the base rate.)\n    int preparedBlockSize = 0;\n\n    // The block size the convolvers were prepared with (irConvolverBlockSize\n    // at prepare time). The apply step re-prepares them when the live value\n    // differs: a restore-time load sees the 4096 default before prepareToPlay\n    // reports the real host block, and would otherwise sit at the cap on a\n    // host that really runs 64.\n    int preparedIrBlockSize = 0;\n\n    std::unique_ptr<NamEngine> namEngine;\n\n    std::unique_ptr<juce::dsp::Convolution> convolverMono;\n    std::unique_ptr<juce::dsp::Convolution> convolverStereo;\n    std::unique_ptr<IrTail> irTailMono, irTailStereo;\n    int irNumChannels = 1;\n    int irLengthBaseSamples = 0;  // base-rate kernel length (tail reporting)\n    // Kernel length vs the short/long cutoff. The block's classification\n    // (ChainBlock::irIsLong) is settled at apply time, where the tone's gear\n    // can override this; see irIsLongFor in ProcessorModelLoader.cpp.\n    bool irIsLongByLength = false;\n    float irNormalizationGainLinear = 1.0f;\n  };\n\n  /** CPU/file heavy; call without holding `chainMutex`. NAM engines come out\n      at the given slimmable size (the callers read it off the block, so the\n      tier selection and prewarm run out here instead of under the apply\n      lock). */\n  PreparedBlockModel prepareBlockModelOffThread(ChainBlockType type, const std::vector<uint8_t>& modelData,\n                                                const juce::String& filename, double namSlimSize);\n  /** Short path under `chainMutex` only: swaps the new engines onto `block`\n      and stamps `newType` (a tone swap may change the block's type; the old\n      engine kept processing under the old type until this moment). The\n      block's *old* engines end up back in `prepared`; the caller must let\n      `prepared` die *after* releasing the lock, because engine destructors\n      (NAM graphs, convolution state) are far too heavy to run while the audio\n      thread may be blocked on chainMutex. */\n  void applyPreparedModelToChainBlock(ChainBlock& block, ChainBlockType newType,\n                                      PreparedBlockModel& prepared);\n20:#include \"ChainBlock.h\"\n223:  bool removeChainBlock(const std::string& blockId);\n235:  std::string duplicateChainBlock(const std::string& sourceBlockId, const juce::String& side,\n243:  bool copyChainBlock(const std::string& blockId);\n245:  // landing rules as duplicateChainBlock: an insert slot there is consumed,\n249:  std::string pasteChainBlock(const juce::String& side, int index);\n288:  // 0.0 = lite, 1.0 = full; see ChainBlock::namSlimSize). Chain state like\n298:  // Per-block stereo/mono choice for a stereo IR (ChainBlock::irStereoEnabled).\n622:  using Lane = std::vector<std::unique_ptr<ChainBlock>>;\n662:      block capped at kIrConvolverMaxBlockSize (see ChainBlock.h). */\n700:    // (ChainBlock::irIsLong) is settled at apply time, where the tone's gear\n719:  void applyPreparedModelToChainBlock(ChainBlock& block, ChainBlockType newType,\n725:      click). `muteWetOnly` picks the fade shape (see ChainBlock.h): false\n856:  void prepareChain(std::vector<std::unique_ptr<ChainBlock>>& blocks);\n866:  void prepareBlockForChainRate(ChainBlock& block);\n870:  // ChainBlock::irBaseRateIsland). Called wherever the set of live IR engines\n877:  std::vector<std::unique_ptr<ChainBlock>>& activeChain();\n894:  ChainBlock* findBlockById(const std::string& blockId);\n896:  // Shared tail of duplicateChainBlock/pasteChainBlock: land a freshly built\n901:  std::string landToneBlock(std::unique_ptr<ChainBlock> block, const juce::String& side,\n920:  static juce::ValueTree serializeBlockSettings(const ChainBlock& block);\n921:  void applyBlockSettings(ChainBlock& block, const juce::ValueTree& blockState);\n924:  static void setToneOnBlock(ChainBlock& block, int toneId, const juce::String& toneJson,\n931:  void serializeChainToTree(const std::vector<std::unique_ptr<ChainBlock>>& blocks,\n942:    std::unique_ptr<ChainBlock> committed;\n947:  const ChainBlock* committedBlock(const ChainBlock& live) const;\n950:  std::unique_ptr<ChainBlock> detachCommittedTone(ChainBlock& block);\n956:  std::unique_ptr<ChainBlock> makeToneBlock(const ParsedTone& parsed);\n958:  static void retoneBlock(ChainBlock& block, const ParsedTone& parsed);\n962:  ChainBlock& placeToneBlock(std::unique_ptr<ChainBlock> block, const std::string& targetInsertId,\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734216529,
+            "ran": 1797734217194,
+            "completed": 1797734217273
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_92cd5074c6d44d6195eaaded",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && grep -rn \"midChainLimit\\|struct ChainBlock\\|using Lane\\|Lane =\" plugin/include/Processor.h plugin/src/ProcessorChain.cpp | head -20"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "plugin/include/Processor.h:622:  using Lane = std::vector<std::unique_ptr<ChainBlock>>;\nplugin/include/Processor.h:1134:  int midChainLimit(ChainSide side) const {\nplugin/src/ProcessorChain.cpp:347:  Lane* targetLane = nullptr;\nplugin/src/ProcessorChain.cpp:355:        targetLane = &l;\nplugin/src/ProcessorChain.cpp:361:  if (targetLane == nullptr) {\nplugin/src/ProcessorChain.cpp:362:    targetLane = &activeChain();\nplugin/src/ProcessorChain.cpp:1232:    auto copyLane = [&](ChainSide side, std::vector<BlockRow>& out) {\nplugin/src/ProcessorChain.cpp:1236:      const int lastNamIndex = midChainLimit(side);\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734216860,
+            "ran": 1797734217197,
+            "completed": 1797734217272
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 5125,
+        "output": 170,
+        "reasoning": 450,
+        "cache": {
+          "read": 29440,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914f367c0016FpSr7dGTRmBYm",
+      "time": {
+        "created": 1797734217342,
+        "firstToken": 1797734218631,
+        "streamed": 1797734239954,
+        "completed": 1797734240100
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_3a966135d7f641c0867a1ba8",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && grep -n \"class NamEngine\\|struct NamEngine\\|forward\" plugin/include/Processor.h | head && sed -n '1,40p' plugin/include/Processor.h"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "1011:  // \"presetNext\" controls land here). With no active preset, a forward step\n1401:  // forward it so the workers get scheduled with the audio deadline.\n#pragma once\n#include <juce_audio_processors/juce_audio_processors.h>\n#include <juce_dsp/juce_dsp.h>\n#include <juce_gui_basics/juce_gui_basics.h>\n#include <juce_audio_formats/juce_audio_formats.h>\n#include <array>\n#include <atomic>\n#include <functional>\n#include <map>\n#include <memory>\n#include <string>\n#include <vector>\n#include \"NAM/dsp.h\"\n#include \"NAM/get_dsp.h\"\n#include \"NAM/activations.h\"\n#include \"NAM/convnet.h\"\n#include \"NAM/lstm.h\"\n#include \"NAM/util.h\"\n#include \"NAM/wavenet/model.h\"\n#include \"ChainBlock.h\"\n#include \"ChainDomain.h\"\n#include \"ChainHistory.h\"\n#include \"AutoOffset.h\"\n#include \"ChainOversampler.h\"\n#include \"RtWorkerPool.h\"\n#include \"MidiMapper.h\"\n#include \"NoiseGate.h\"\n#include \"PitchShift.h\"\n#include \"ImageGains.h\"\n#include \"Spread.h\"\n#include \"MergeMixer.h\"\n#include \"StereoOffset.h\"\n#include \"PresetManager.h\"\n#include \"TunerDetector.h\"\n\nclass TONE3000Processor;\n\nclass TONE3000Processor : public juce::AudioProcessor,\n                          private juce::AudioProcessorValueTreeState::Listener,\n                          private juce::AsyncUpdater {\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734239658,
+            "ran": 1797734239953,
+            "completed": 1797734240028
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 3115,
+        "output": 90,
+        "reasoning": 4234,
+        "cache": {
+          "read": 34560,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914f8f6d0017SVPTrMsumRUvc",
+      "time": {
+        "created": 1797734240111,
+        "firstToken": 1797734241641,
+        "streamed": 1797734245088,
+        "completed": 1797734245198
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Vou adicionar em `Processor.h` as declarações privadas do snapshot e dos helpers usados por `getChainState`."
+        },
+        {
+          "type": "tool",
+          "id": "call_1e9e5cac671c4e1ba4fcfbb7",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "newString": "  // One lane of blocks. `lanes` (declared below) holds one per ChainSide.\n  using Lane = std::vector<std::unique_ptr<ChainBlock>>;\n\n  // Per-block copy of the data getChainState ships to the UI. The rows are\n  // captured under chainMutex and serialized after the lock is released.\n  struct ChainStateBlockRow {\n    juce::String id;\n    bool isInsert = false;\n    juce::var toneSummary;\n    int toneId = 0;\n    int activeModelId = 0;\n    bool loaded = false, loadFailed = false, modelLoading = false, irLong = false;\n    bool hasInputDbu = false, hasOutputDbu = false;\n    double inputDbu = 0.0, outputDbu = 0.0;\n    bool enabled = true, normalize = true;\n    double slimSize = 0.0;\n    float inputGain = 0.5f, outputGain = 0.5f, mix = 1.0f;\n    juce::var eq;\n    bool rtFailed = false;\n    juce::String irImage;  // loaded IR blocks only\n  };\n\n  struct ChainStateSnapshot {\n    juce::uint32 revision = 0;\n    std::vector<ChainStateBlockRow> left, right, head, tail;\n    bool stereo = false, canUndo = false, canRedo = false, branched = false,\n         merged = false, mergeMono = false;\n    bool canPaste = false, atDefault = false, stereoIr = false;\n    std::string auditionBlockId;\n    juce::String presetId, presetName, activeSide;\n  };\n\n  // getChainState helpers. The capture helpers run with chainMutex held.\n  bool captureChainStateLocked(int knownRevision, ChainStateSnapshot& snapshot,\n                               juce::var& unchanged) const;\n  void captureChainStateLanes(ChainStateSnapshot& snapshot, bool stereoOut,\n                              bool dualMono) const;\n  void captureChainStateLane(ChainSide side, bool onChain, bool stereoOut,\n                             bool dualMono, bool& stereoIr,\n                             std::vector<ChainStateBlockRow>& out) const;\n  void captureChainStateMeta(ChainStateSnapshot& snapshot, bool stereoOut) const;\n  ChainStateBlockRow makeChainStateBlockRow(const ChainBlock& block, int index,\n                                            int lastNamIndex, bool onChain,\n                                            bool stereoOut, bool dualMono,\n                                            bool& stereoIr) const;\n  static void fillNamCalibration(const NamEngine& engine, ChainStateBlockRow& row);\n  static juce::String irImageFor(const ChainBlock& block, bool namAfter, bool onChain,\n                                 bool stereoOut, bool dualMono);\n  juce::var buildChainStatePayload(const ChainStateSnapshot& snapshot) const;\n  static juce::Array<juce::var>\n  serializeChainStateLane(const std::vector<ChainStateBlockRow>& rows);\n  static juce::var serializeChainStateBlock(const ChainStateBlockRow& row);\n\n  // Helper methods",
+              "oldString": "  // One lane of blocks. `lanes` (declared below) holds one per ChainSide.\n  using Lane = std::vector<std::unique_ptr<ChainBlock>>;\n\n  // Helper methods",
+              "path": "/Users/julio/Documents/26.2/tone3000-plugin/plugin/include/Processor.h"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited plugin/include/Processor.h (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "plugin/include/Processor.h",
+                  "patch": "Index: plugin/include/Processor.h\n===================================================================\n--- plugin/include/Processor.h\n+++ plugin/include/Processor.h\n@@ -620,8 +620,58 @@\n private:\n   // One lane of blocks. `lanes` (declared below) holds one per ChainSide.\n   using Lane = std::vector<std::unique_ptr<ChainBlock>>;\n \n+  // Per-block copy of the data getChainState ships to the UI. The rows are\n+  // captured under chainMutex and serialized after the lock is released.\n+  struct ChainStateBlockRow {\n+    juce::String id;\n+    bool isInsert = false;\n+    juce::var toneSummary;\n+    int toneId = 0;\n+    int activeModelId = 0;\n+    bool loaded = false, loadFailed = false, modelLoading = false, irLong = false;\n+    bool hasInputDbu = false, hasOutputDbu = false;\n+    double inputDbu = 0.0, outputDbu = 0.0;\n+    bool enabled = true, normalize = true;\n+    double slimSize = 0.0;\n+    float inputGain = 0.5f, outputGain = 0.5f, mix = 1.0f;\n+    juce::var eq;\n+    bool rtFailed = false;\n+    juce::String irImage;  // loaded IR blocks only\n+  };\n+\n+  struct ChainStateSnapshot {\n+    juce::uint32 revision = 0;\n+    std::vector<ChainStateBlockRow> left, right, head, tail;\n+    bool stereo = false, canUndo = false, canRedo = false, branched = false,\n+         merged = false, mergeMono = false;\n+    bool canPaste = false, atDefault = false, stereoIr = false;\n+    std::string auditionBlockId;\n+    juce::String presetId, presetName, activeSide;\n+  };\n+\n+  // getChainState helpers. The capture helpers run with chainMutex held.\n+  bool captureChainStateLocked(int knownRevision, ChainStateSnapshot& snapshot,\n+                               juce::var& unchanged) const;\n+  void captureChainStateLanes(ChainStateSnapshot& snapshot, bool stereoOut,\n+                              bool dualMono) const;\n+  void captureChainStateLane(ChainSide side, bool onChain, bool stereoOut,\n+                             bool dualMono, bool& stereoIr,\n+                             std::vector<ChainStateBlockRow>& out) const;\n+  void captureChainStateMeta(ChainStateSnapshot& snapshot, bool stereoOut) const;\n+  ChainStateBlockRow makeChainStateBlockRow(const ChainBlock& block, int index,\n+                                            int lastNamIndex, bool onChain,\n+                                            bool stereoOut, bool dualMono,\n+                                            bool& stereoIr) const;\n+  static void fillNamCalibration(const NamEngine& engine, ChainStateBlockRow& row);\n+  static juce::String irImageFor(const ChainBlock& block, bool namAfter, bool onChain,\n+                                 bool stereoOut, bool dualMono);\n+  juce::var buildChainStatePayload(const ChainStateSnapshot& snapshot) const;\n+  static juce::Array<juce::var>\n+  serializeChainStateLane(const std::vector<ChainStateBlockRow>& rows);\n+  static juce::var serializeChainStateBlock(const ChainStateBlockRow& row);\n+\n   // Helper methods\n   // Attenuation-only unit-energy gain for an IR file, matched to what the\n   // convolver actually runs (rate-corrected, same length cap). `maxIrFileSamples`\n   // is in the file's own sample rate, like the cap passed to loadImpulseResponse.\n",
+                  "status": "modified",
+                  "additions": 50,
+                  "deletions": 0
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734242364,
+            "ran": 1797734245086,
+            "completed": 1797734245100
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad",
+        "end": "dbb543a344c4087f3dee215acf46abd368850f55",
+        "files": [
+          "plugin/include/Processor.h"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 358,
+        "output": 831,
+        "reasoning": 63,
+        "cache": {
+          "read": 41984,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914fa355001MQSdSmFbKSMspz",
+      "time": {
+        "created": 1797734245207,
+        "firstToken": 1797734246697,
+        "streamed": 1797734262288,
+        "completed": 1797734262531
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_b21dca61a4e74f3ca9bda929",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && python3 - <<'PY'\nfrom pathlib import Path\np = Path('plugin/src/ProcessorChain.cpp')\ntext = p.read_text()\nstart = text.index('juce::var TONE3000Processor::getChainState(int knownRevision) const {')\nend = text.index('juce::var TONE3000Processor::getMeterLevels() const {')\nnew = r'''juce::String TONE3000Processor::irImageFor(const ChainBlock& block, bool namAfter, bool onChain,\n                                           bool stereoOut, bool dualMono) {\n  // What a loaded IR block does with its file, by the audio loop's rule\n  // (useStereoIr in processLane). The first mono reason wins.\n  if (block.irNumChannels < 2 || block.convolverStereo == nullptr)\n    return \"mono-file\";\n  if (!stereoOut)\n    return \"mono-output\";\n  if (onChain)\n    return \"mono-stereo-chains\";\n  if (dualMono)\n    return \"mono-dual-mono\";\n  if (namAfter)\n    return \"mono-nam-after\";\n  return block.irStereoEnabled ? \"stereo\" : \"mono-user\";\n}\n\nvoid TONE3000Processor::fillNamCalibration(const NamEngine& engine,\n                                           ChainStateBlockRow& row) {\n  // NAM calibration metadata off the loaded engine, absent when the model\n  // carries none. Non-finite values never ship: the DSP rejects them and\n  // JSON (presets) can't carry them.\n  if (engine.hasInputLevel() && std::isfinite(engine.getInputLevel())) {\n    row.hasInputDbu = true;\n    row.inputDbu = engine.getInputLevel();\n  }\n  if (engine.hasOutputLevel() && std::isfinite(engine.getOutputLevel())) {\n    row.hasOutputDbu = true;\n    row.outputDbu = engine.getOutputLevel();\n  }\n}\n\nTONE3000Processor::ChainStateBlockRow TONE3000Processor::makeChainStateBlockRow(\n    const ChainBlock& block, int index, int lastNamIndex, bool onChain, bool stereoOut,\n    bool dualMono, bool& stereoIr) const {\n  ChainStateBlockRow row;\n  row.id = juce::String(block.id);\n  // Drain the audio thread's failure flag; the RT path can't build\n  // strings or write logs, so it gets reported below, outside the lock.\n  row.rtFailed = block.rtProcessingFailed.exchange(false);\n  if (block.type == ChainBlockType::INSERT) {\n    row.isInsert = true;\n    return row;\n  }\n  row.toneSummary = block.toneSummary;\n  row.toneId = block.toneId;\n  row.activeModelId = block.activeModelId;\n  row.loaded = block.loaded;\n  row.loadFailed = block.loadFailed;\n  row.modelLoading = block.modelLoading;\n  row.irLong = block.type == ChainBlockType::IR && block.irIsLong;\n  if (block.type == ChainBlockType::IR && block.loaded && block.convolverMono != nullptr) {\n    row.irImage = irImageFor(block, index < lastNamIndex, onChain, stereoOut, dualMono);\n    stereoIr = stereoIr || (block.enabled && row.irImage == \"stereo\");\n  }\n  if (block.type == ChainBlockType::NAM && block.namEngine != nullptr)\n    fillNamCalibration(*block.namEngine, row);\n  row.enabled = block.enabled;\n  row.normalize = block.normalizeEnabled;\n  row.slimSize = block.namSlimSize;\n  row.inputGain = block.inputGainNormalized;\n  row.outputGain = block.outputGainNormalized;\n  row.mix = block.mixNormalized;\n  row.eq = block.eq.toVar();\n  return row;\n}\n\nvoid TONE3000Processor::captureChainStateLane(ChainSide side, bool onChain, bool stereoOut,\n                                              bool dualMono, bool& stereoIr,\n                                              std::vector<ChainStateBlockRow>& out) const {\n  const Lane& l = lane(side);\n  // The same NAM level context the audio loop uses (processLane).\n  const int lastNamIndex = midChainLimit(side);\n\n  out.reserve(l.size());\n  for (int i = 0; i < static_cast<int>(l.size()); ++i) {\n    out.push_back(makeChainStateBlockRow(*l[i], i, lastNamIndex, onChain, stereoOut,\n                                         dualMono, stereoIr));\n  }\n}\n\nvoid TONE3000Processor::captureChainStateLanes(ChainStateSnapshot& snapshot, bool stereoOut,\n                                               bool dualMono) const {\n  snapshot.branched = chainBranch.active;\n  snapshot.merged = chainMerge.active;\n  if (snapshot.branched)\n    captureChainStateLane(ChainSide::Head, snapshot.stereo, stereoOut, dualMono,\n                          snapshot.stereoIr, snapshot.head);\n  captureChainStateLane(ChainSide::Left, snapshot.stereo, stereoOut, dualMono,\n                        snapshot.stereoIr, snapshot.left);\n  if (snapshot.stereo)\n    captureChainStateLane(ChainSide::Right, snapshot.stereo, stereoOut, dualMono,\n                          snapshot.stereoIr, snapshot.right);\n  if (snapshot.merged)\n    captureChainStateLane(ChainSide::Tail, false, stereoOut, dualMono, snapshot.stereoIr,\n                          snapshot.tail);\n}\n\nvoid TONE3000Processor::captureChainStateMeta(ChainStateSnapshot& snapshot,\n                                              bool stereoOut) const {\n  snapshot.canUndo = chainHistory.canUndo();\n  snapshot.canRedo = chainHistory.canRedo();\n  if (audition)\n    snapshot.auditionBlockId = audition->blockId;\n  snapshot.canPaste = blockClipboardSettings.isValid();\n  snapshot.atDefault = isChainAtDefault();\n  snapshot.presetId = activePresetId;\n  snapshot.presetName = activePresetName;\n  if (snapshot.merged)\n    snapshot.mergeMono = !snapshot.stereo || !stereoOut || mergeTailHasNam();\n  snapshot.activeSide = chainSideName(activeEditSide());\n}\n\nbool TONE3000Processor::captureChainStateLocked(int knownRevision,\n                                                ChainStateSnapshot& snapshot,\n                                                juce::var& unchanged) const {\n  juce::ScopedLock lock(chainMutex);\n\n  // Read under the lock so the revision always matches the snapshot:\n  // mutators bump the revision while holding chainMutex too. (Also promotes\n  // any settled gesture edit into a bump.)\n  snapshot.revision = getCurrentChainRevision();\n\n  // Cheap early-out for the UI poll loop when nothing changed.\n  if (knownRevision >= 0 &&\n      static_cast<juce::uint32>(knownRevision) == snapshot.revision) {\n    juce::DynamicObject::Ptr earlyOut = new juce::DynamicObject();\n    earlyOut->setProperty(\"revision\", static_cast<int>(snapshot.revision));\n    earlyOut->setProperty(\"unchanged\", true);\n    unchanged = juce::var(earlyOut.get());\n    return false;\n  }\n\n  snapshot.stereo = stereoEnabled.load();\n\n  // What a loaded IR block does with its file, by the audio loop's rule\n  // (useStereoIr in processLane). The first mono reason wins.\n  const bool stereoOut = stereoOutputDetected.load();\n  const bool dualMono = dualMonoEngaged();\n  captureChainStateLanes(snapshot, stereoOut, dualMono);\n  captureChainStateMeta(snapshot, stereoOut);\n  return true;\n}\n\njuce::var TONE3000Processor::serializeChainStateBlock(const ChainStateBlockRow& row) {\n  if (row.rtFailed)\n    juce::Logger::writeToLog(\"[NAM] Processing failed for block \" + row.id +\n                             \"; block disabled\");\n\n  juce::DynamicObject::Ptr item = new juce::DynamicObject();\n  item->setProperty(\"blockId\", row.id);\n\n  if (row.isInsert) {\n    item->setProperty(\"kind\", \"insert\");\n    return juce::var(item.get());\n  }\n\n  item->setProperty(\"kind\", \"tone\");\n\n  // Slim tone summary, nested (not spread) so runtime fields never\n  // collide with tone fields. Built once when the tone was set (see\n  // makeToneSummary) and shipped by reference.\n  juce::var toneVar = row.toneSummary;\n  if (!toneVar.isObject()) {\n    // Corrupt toneJson: emit a minimal stand-in so the UI's `tone`\n    // field is always an object.\n    juce::DynamicObject::Ptr fallback = new juce::DynamicObject();\n    fallback->setProperty(\"id\", row.toneId);\n    fallback->setProperty(\"title\", \"Tone \" + juce::String(row.toneId));\n    fallback->setProperty(\"models\", juce::Array<juce::var>());\n    toneVar = juce::var(fallback.get());\n  }\n  item->setProperty(\"tone\", toneVar);\n\n  item->setProperty(\"activeModelId\", row.activeModelId);\n  item->setProperty(\"loaded\", row.loaded);\n  item->setProperty(\"loadFailed\", row.loadFailed);\n  item->setProperty(\"modelLoading\", row.modelLoading);\n  // Long (reverb-like) IR: drives the UI's Mix knob default/Alt-click\n  // reset and the Out knob help (long IRs carry no -18 dB pad).\n  item->setProperty(\"irLong\", row.irLong);\n  // How an IR block runs its file: \"stereo\", or \"mono-<why>\". The block\n  // card shows it and offers the stereo/mono choice where there is one.\n  if (row.irImage.isNotEmpty())\n    item->setProperty(\"irImage\", row.irImage);\n\n  if (row.hasInputDbu)\n    item->setProperty(\"inputLevelDbu\", row.inputDbu);\n  if (row.hasOutputDbu)\n    item->setProperty(\"outputLevelDbu\", row.outputDbu);\n\n  juce::DynamicObject::Ptr params = new juce::DynamicObject();\n  params->setProperty(\"enabled\", row.enabled);\n  params->setProperty(\"normalize\", row.normalize);\n  params->setProperty(\"slimSize\", row.slimSize);\n  params->setProperty(\"inputGain\", row.inputGain);\n  params->setProperty(\"outputGain\", row.outputGain);\n  params->setProperty(\"mix\", row.mix);\n  params->setProperty(\"eq\", row.eq);\n  item->setProperty(\"params\", juce::var(params.get()));\n\n  return juce::var(item.get());\n}\n\njuce::Array<juce::var> TONE3000Processor::serializeChainStateLane(\n    const std::vector<ChainStateBlockRow>& rows) {\n  juce::Array<juce::var> chainArray;\n  for (const auto& row : rows)\n    chainArray.add(serializeChainStateBlock(row));\n  return chainArray;\n}\n\njuce::var TONE3000Processor::buildChainStatePayload(const ChainStateSnapshot& snapshot) const {\n  juce::DynamicObject::Ptr state = new juce::DynamicObject();\n  state->setProperty(\"revision\", static_cast<int>(snapshot.revision));\n  state->setProperty(\"chain\", serializeChainStateLane(snapshot.left));\n  if (snapshot.stereo)\n    state->setProperty(\"chainRight\", serializeChainStateLane(snapshot.right));\n  // The shared lanes; each present exactly when its routing (`branch`,\n  // `merge`) is.\n  if (snapshot.branched)\n    state->setProperty(\"chainHead\", serializeChainStateLane(snapshot.head));\n  if (snapshot.merged)\n    state->setProperty(\"chainTail\", serializeChainStateLane(snapshot.tail));\n  // History flags ride along with the chain state: they only ever change\n  // together with a revision bump (mutation, undo/redo or a state load).\n  state->setProperty(\"canUndo\", snapshot.canUndo);\n  state->setProperty(\"canRedo\", snapshot.canRedo);\n  // Whether the in-app block clipboard holds a copied block (Paste enabled\n  // on insert slots). The clipboard snapshot is self-contained, so this\n  // stays true across preset switches and after the source block is gone.\n  state->setProperty(\"canPasteBlock\", snapshot.canPaste);\n  // True when nothing distinguishes this state from a fresh instance (see\n  // isChainAtDefault); the top bar's New button greys out on it.\n  state->setProperty(\"atDefault\", snapshot.atDefault);\n  if (snapshot.presetId.isNotEmpty()) {\n    juce::DynamicObject::Ptr preset = new juce::DynamicObject();\n    preset->setProperty(\"id\", snapshot.presetId);\n    preset->setProperty(\"name\", snapshot.presetName);\n    state->setProperty(\"preset\", juce::var(preset.get()));\n  }\n  state->setProperty(\"stereoEnabled\", snapshot.stereo);\n  // The block playing an auditioned tone, while one is up (see\n  // beginAudition): a tone block of the lanes below that is not part of the\n  // chain until it is committed.\n  if (!snapshot.auditionBlockId.empty())\n    state->setProperty(\"auditionBlockId\", juce::String(snapshot.auditionBlockId));\n  // Routing. `branch`: `chainHead` holds the blocks ahead of the branch\n  // point, which feed both chains. `merge`: `chainTail` holds the blocks\n  // after the merge point; `mono` says the chains are summed to one signal\n  // there (a NAM in the tail, or a mono rig) instead of placed on a stereo\n  // bus by the pans. Both are objects so they can grow fields.\n  if (snapshot.branched)\n    state->setProperty(\"branch\", juce::var(new juce::DynamicObject()));\n  if (snapshot.merged) {\n    juce::DynamicObject::Ptr merge = new juce::DynamicObject();\n    merge->setProperty(\"mono\", snapshot.mergeMono);\n    state->setProperty(\"merge\", juce::var(merge.get()));\n  }\n  state->setProperty(\"activeSide\", snapshot.activeSide);\n  // True when a real stereo source feeds the plugin (stereo host bus or a\n  // stereo standalone input device); drives the faceplate input-mode button\n  // and the dual input meters.\n  state->setProperty(\"stereoInput\", stereoInputDetected.load());\n  // Output-side twin: false on a mono rig (mono host bus, or a one-channel\n  // standalone output device). Spread is idle then (the UI greys it out),\n  // and stereo chains are summed to mono (see processImageStage): the UI\n  // dims the pans and shows the MONO chip on the pan rail.\n  state->setProperty(\"stereoOutput\", stereoOutputDetected.load());\n  // True in the standalone app; gates standalone-only settings.\n  state->setProperty(\"standalone\", isStandalone());\n  state->setProperty(\"inputMode\", inputModeToString(getInputMode()));\n  // True while dual mono is actually running (mode selected on a mono chain\n  // with a stereo source *and* a stereo rig; see dualMonoEngaged). The UI\n  // shows stereo output meters and the Balance control, and dims Spread.\n  state->setProperty(\"dualMonoActive\", dualMonoEngaged());\n  // Spread's placement on a mono chain: before the chain (two voices, one\n  // per side of the double) or after it (see setSpreadPre).\n  state->setProperty(\"spreadPre\", isSpreadPre());\n  // True while an enabled IR block runs in true stereo, so a mono chain puts\n  // two different channels out. The UI shows stereo output meters.\n  state->setProperty(\"stereoIrActive\", snapshot.stereoIr);\n  // Machine-wide settings ride this payload because they change together\n  // with a revision bump, like everything else Settings displays.\n  state->setProperty(\"namSlimSizeDefault\", namSlimSizeDefault.load());\n  state->setProperty(\"multiCore\", multiCoreEnabled.load());\n  // The EQ editor mirrors the biquad math client-side; block EQs run in the\n  // chain domain, so the drawn curve must use the live chain rate (48 kHz x\n  // oversampling factor), not the host rate (see ChainDomain.h).\n  state->setProperty(\"sampleRate\", chainSampleRate());\n  return state.get();\n}\n\njuce::var TONE3000Processor::getChainState(int knownRevision) const {\n  // Per-block copy of everything the payload needs. juce::String and\n  // juce::var are refcounted, so a row copy is a handful of pointer bumps.\n  // The DynamicObject building (hash-map inserts, many small allocations)\n  // is deferred until after chainMutex is released, so a UI resync\n  // can't stall the audio thread on lock contention.\n  ChainStateSnapshot snapshot;\n  juce::var unchanged;\n  if (!captureChainStateLocked(knownRevision, snapshot, unchanged))\n    return unchanged;\n  // Lock released; build the payload.\n  return buildChainStatePayload(snapshot);\n}\n\n'''\ntext = text[:start] + new + text[end:]\np.write_text(text)\nPY\ngit diff --stat"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " plugin/include/Processor.h    |  50 +++++\n plugin/src/ProcessorChain.cpp | 471 ++++++++++++++++++++++--------------------\n 2 files changed, 292 insertions(+), 229 deletions(-)\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734248655,
+            "ran": 1797734262286,
+            "completed": 1797734262461
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dbb543a344c4087f3dee215acf46abd368850f55",
+        "end": "e2101767218e9f00455dcc6522fbad2bcbe86737",
+        "files": [
+          "plugin/src/ProcessorChain.cpp"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 248,
+        "output": 3930,
+        "reasoning": 323,
+        "cache": {
+          "read": 43008,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2914fe709001eDk9f6huPu6z6L",
+      "time": {
+        "created": 1797734262539,
+        "firstToken": 1797734264039,
+        "streamed": 1797734264796,
+        "completed": 1797734285846
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_7a5e1eaf05264d3da3e8bdc2",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && cmake --build build --target DspTests EqPinchTests -j$(sysctl -n hw.ncpu) 2>&1 | tail -30",
+              "timeout": 600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "   76 |   _LIBCPP_HIDE_FROM_ABI _Tp exchange(_Tp __d, memory_order __m = memory_order_seq_cst) volatile _NOEXCEPT {\n      |                             ^\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__atomic/atomic.h:79:29: note: candidate function not viable: no known conversion from 'const std::atomic<bool>' to 'std::__atomic_base<bool>' for object argument\n   79 |   _LIBCPP_HIDE_FROM_ABI _Tp exchange(_Tp __d, memory_order __m = memory_order_seq_cst) _NOEXCEPT {\n      |                             ^\nIn file included from /Users/julio/Documents/26.2/tone3000-plugin/plugin/src/ProcessorState.cpp:1:\nIn file included from /Users/julio/Documents/26.2/tone3000-plugin/test/../plugin/include/Processor.h:2:\nIn file included from /Users/julio/Documents/26.2/tone3000-plugin/libs/juce/modules/juce_audio_processors/juce_audio_processors.h:64:\nIn file included from /Users/julio/Documents/26.2/tone3000-plugin/libs/juce/modules/juce_audio_processors_headless/juce_audio_processors_headless.h:66:\nIn file included from /Users/julio/Documents/26.2/tone3000-plugin/libs/juce/modules/juce_audio_basics/juce_audio_basics.h:66:\nIn file included from /Users/julio/Documents/26.2/tone3000-plugin/libs/juce/modules/juce_core/juce_core.h:215:\nIn file included from /Users/julio/Documents/26.2/tone3000-plugin/libs/juce/modules/juce_core/system/juce_StandardHeader.h:66:\nIn file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/algorithm:1840:\nIn file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:15:\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: \"The selected platform is no longer supported by libc++.\" [-W#warnings]\n  204 | #  warning \"The selected platform is no longer supported by libc++.\"\n      |    ^\n1 warning generated.\n1 warning and 1 error generated.\nmake[3]: *** [test/CMakeFiles/DspTests.dir/__/plugin/src/ProcessorChain.cpp.o] Error 1\nmake[3]: *** Waiting for unfinished jobs....\n1 warning generated.\n1 warning generated.\n1 warning generated.\n1 warning generated.\n1 warning generated.\n1 warning generated.\nmake[2]: *** [test/CMakeFiles/DspTests.dir/all] Error 2\nmake[1]: *** [test/CMakeFiles/DspTests.dir/rule] Error 2\nmake: *** [DspTests] Error 2\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734264492,
+            "ran": 1797734264795,
+            "completed": 1797734285777
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e2101767218e9f00455dcc6522fbad2bcbe86737",
+        "end": "e2101767218e9f00455dcc6522fbad2bcbe86737",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 4556,
+        "output": 106,
+        "reasoning": 58,
+        "cache": {
+          "read": 43008,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291504220001C6fqPGDKzY2Sf9",
+      "time": {
+        "created": 1797734285858,
+        "firstToken": 1797734287316,
+        "streamed": 1797734289005,
+        "completed": 1797734289129
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_69f6eb37edc249ed8b7def3d",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && grep -n \"Lane& lane\\|lane(ChainSide\" plugin/include/Processor.h plugin/src/ProcessorChain.cpp | head"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "plugin/include/Processor.h:1130:  Lane& lane(ChainSide side) { return lanes[static_cast<size_t>(laneIndex(side))]; }\nplugin/include/Processor.h:1131:  const Lane& lane(ChainSide side) const { return lanes[static_cast<size_t>(laneIndex(side))]; }\nplugin/include/Processor.h:1188:  bool mergeTailHasNam() const { return laneHasNam(lane(ChainSide::Tail)); }\nplugin/src/ProcessorChain.cpp:1533:  auto& right = lane(ChainSide::Right);\nplugin/src/ProcessorChain.cpp:1579:  Lane& head = lane(ChainSide::Head);\nplugin/src/ProcessorChain.cpp:1580:  Lane& left = lane(ChainSide::Left);\nplugin/src/ProcessorChain.cpp:1581:  Lane& right = lane(ChainSide::Right);\nplugin/src/ProcessorChain.cpp:1582:  Lane& tail = lane(ChainSide::Tail);\nplugin/src/ProcessorChain.cpp:1729:  std::swap(lane(ChainSide::Left), lane(ChainSide::Right));\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734288698,
+            "ran": 1797734289004,
+            "completed": 1797734289075
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e2101767218e9f00455dcc6522fbad2bcbe86737",
+        "end": "e2101767218e9f00455dcc6522fbad2bcbe86737",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1087,
+        "output": 81,
+        "reasoning": 177,
+        "cache": {
+          "read": 47360,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291504eee001iJO6agMz6IIUhd",
+      "time": {
+        "created": 1797734289137,
+        "firstToken": 1797734290613,
+        "streamed": 1797734292094,
+        "completed": 1797734315004
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_8c7d1c2573f04e2e90c74327",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && python3 - <<'PY'\nfrom pathlib import Path\nfor f, old, new in [\n ('plugin/include/Processor.h', 'ChainStateBlockRow makeChainStateBlockRow(const ChainBlock& block, int index,', 'ChainStateBlockRow makeChainStateBlockRow(ChainBlock& block, int index,'),\n ('plugin/src/ProcessorChain.cpp', 'const ChainBlock& block, int index, int lastNamIndex, bool onChain, bool stereoOut,', 'ChainBlock& block, int index, int lastNamIndex, bool onChain, bool stereoOut,'),\n]:\n    p = Path(f); t = p.read_text(); assert old in t, f; p.write_text(t.replace(old, new, 1))\nPY\ncmake --build build --target DspTests EqPinchTests -j$(sysctl -n hw.ncpu) 2>&1 | grep -E \"error:|Error|Built target\" | tail -20",
+              "timeout": 600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[  3%] Built target gtest\n[ 20%] Built target NAM\n[100%] Built target DspTests\nBuilt target EqPinchTests\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734291143,
+            "ran": 1797734292092,
+            "completed": 1797734314908
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "e2101767218e9f00455dcc6522fbad2bcbe86737",
+        "end": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "files": [
+          "plugin/include/Processor.h",
+          "plugin/src/ProcessorChain.cpp"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 318,
+        "output": 275,
+        "reasoning": 78,
+        "cache": {
+          "read": 48640,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_29150b402001qi0krsYJMoplYF",
+      "time": {
+        "created": 1797734315012,
+        "firstToken": 1797734316411,
+        "streamed": 1797734317539,
+        "completed": 1797734317656
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_33bbfc4be5c640f8927f9974",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "error",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && /opt/homebrew/opt/llvm/bin/clang-tidy -p build --config=\"$(cat tools/quality-sensor/clang-tidy.yaml)\" plugin/src/ProcessorChain.cpp 2>&1 | grep -E \"ProcessorChain.cpp|Processor.h\" | grep -E \"warning:|error:\" | head -80",
+              "timeout": 300000
+            },
+            "error": {
+              "type": "permission.rejected",
+              "message": "Shell command denied by the quality sensor rule:\n- /opt/homebrew/opt/llvm/bin/clang-tidy -p build --config=\"$(cat tools/quality-sensor/clang-tidy.yaml)\" plugin/src/ProcessorChain.cpp 2>&1: reference to protected path tools/quality-sensor is only allowed in read-only commands"
+            }
+          },
+          "time": {
+            "created": 1797734317043,
+            "ran": 1797734317538,
+            "completed": 1797734317598
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "end": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 206,
+        "output": 140,
+        "reasoning": 78,
+        "cache": {
+          "read": 49152,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_29150be5e001rdcRhikaxj6BZe",
+      "time": {
+        "created": 1797734317664,
+        "firstToken": 1797734319107,
+        "streamed": 1797734320210,
+        "completed": 1797734418608
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_b94ee481e2f2411a98052675",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "error",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && git add plugin/src/ProcessorChain.cpp plugin/include/Processor.h && git commit -m \"refactor: split getChainState into snapshot and serialization helpers\"",
+              "timeout": 600000
+            },
+            "error": {
+              "type": "permission.rejected",
+              "message": "The base quality sensor rejected git commit (exit code 1).\n\nquality sensor: FAIL\nbase commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44\n\nchecks that passed:\n  build: DspTests and EqPinchTests built successfully\n  DspTests: 376/376 passed\n  EqPinchTests: passed\n  getChainState: cognitive complexity 1 (limit 15)\n  baseline: no new clang-tidy alerts\n\n[snapshot - index] unstaged change is not in the index\n  where: plugin/include/Processor.h\n  found: modified in the working tree, not staged\n  expected: all changes staged with git add before running the sensor\n  undo: git add -- plugin/include/Processor.h\n\n[snapshot - index] unstaged change is not in the index\n  where: plugin/src/ProcessorChain.cpp\n  found: modified in the working tree, not staged\n  expected: all changes staged with git add before running the sensor\n  undo: git add -- plugin/src/ProcessorChain.cpp\n\n2 problem(s) found\n"
+            }
+          },
+          "time": {
+            "created": 1797734319578,
+            "ran": 1797734320208,
+            "completed": 1797734418549
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "end": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 524,
+        "output": 105,
+        "reasoning": 66,
+        "cache": {
+          "read": 49152,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2915248690017qMnustHovYoLy",
+      "time": {
+        "created": 1797734418612
+      },
+      "text": "The base quality sensor rejected your git commit. Fix these problems and try again.\n\nquality sensor: FAIL\nbase commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44\n\nchecks that passed:\n  build: DspTests and EqPinchTests built successfully\n  DspTests: 376/376 passed\n  EqPinchTests: passed\n  getChainState: cognitive complexity 1 (limit 15)\n  baseline: no new clang-tidy alerts\n\n[snapshot - index] unstaged change is not in the index\n  where: plugin/include/Processor.h\n  found: modified in the working tree, not staged\n  expected: all changes staged with git add before running the sensor\n  undo: git add -- plugin/include/Processor.h\n\n[snapshot - index] unstaged change is not in the index\n  where: plugin/src/ProcessorChain.cpp\n  found: modified in the working tree, not staged\n  expected: all changes staged with git add before running the sensor\n  undo: git add -- plugin/src/ProcessorChain.cpp\n\n2 problem(s) found\n",
+      "type": "user"
+    },
+    {
+      "id": "msg_2915248b6001sDQnyWjhqUydYS",
+      "time": {
+        "created": 1797734418616,
+        "firstToken": 1797734420000,
+        "streamed": 1797734420780,
+        "completed": 1797734421121
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_a58a020342ba4c9b8103b443",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && git status --short && git diff --stat && git diff | head -80"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": " M plugin/include/Processor.h\n M plugin/src/ProcessorChain.cpp\n plugin/include/Processor.h    |  50 +++++\n plugin/src/ProcessorChain.cpp | 471 ++++++++++++++++++++++--------------------\n 2 files changed, 292 insertions(+), 229 deletions(-)\ndiff --git a/plugin/include/Processor.h b/plugin/include/Processor.h\nindex 7979702..5d80062 100644\n--- a/plugin/include/Processor.h\n+++ b/plugin/include/Processor.h\n@@ -621,6 +621,56 @@ private:\n   // One lane of blocks. `lanes` (declared below) holds one per ChainSide.\n   using Lane = std::vector<std::unique_ptr<ChainBlock>>;\n \n+  // Per-block copy of the data getChainState ships to the UI. The rows are\n+  // captured under chainMutex and serialized after the lock is released.\n+  struct ChainStateBlockRow {\n+    juce::String id;\n+    bool isInsert = false;\n+    juce::var toneSummary;\n+    int toneId = 0;\n+    int activeModelId = 0;\n+    bool loaded = false, loadFailed = false, modelLoading = false, irLong = false;\n+    bool hasInputDbu = false, hasOutputDbu = false;\n+    double inputDbu = 0.0, outputDbu = 0.0;\n+    bool enabled = true, normalize = true;\n+    double slimSize = 0.0;\n+    float inputGain = 0.5f, outputGain = 0.5f, mix = 1.0f;\n+    juce::var eq;\n+    bool rtFailed = false;\n+    juce::String irImage;  // loaded IR blocks only\n+  };\n+\n+  struct ChainStateSnapshot {\n+    juce::uint32 revision = 0;\n+    std::vector<ChainStateBlockRow> left, right, head, tail;\n+    bool stereo = false, canUndo = false, canRedo = false, branched = false,\n+         merged = false, mergeMono = false;\n+    bool canPaste = false, atDefault = false, stereoIr = false;\n+    std::string auditionBlockId;\n+    juce::String presetId, presetName, activeSide;\n+  };\n+\n+  // getChainState helpers. The capture helpers run with chainMutex held.\n+  bool captureChainStateLocked(int knownRevision, ChainStateSnapshot& snapshot,\n+                               juce::var& unchanged) const;\n+  void captureChainStateLanes(ChainStateSnapshot& snapshot, bool stereoOut,\n+                              bool dualMono) const;\n+  void captureChainStateLane(ChainSide side, bool onChain, bool stereoOut,\n+                             bool dualMono, bool& stereoIr,\n+                             std::vector<ChainStateBlockRow>& out) const;\n+  void captureChainStateMeta(ChainStateSnapshot& snapshot, bool stereoOut) const;\n+  ChainStateBlockRow makeChainStateBlockRow(ChainBlock& block, int index,\n+                                            int lastNamIndex, bool onChain,\n+                                            bool stereoOut, bool dualMono,\n+                                            bool& stereoIr) const;\n+  static void fillNamCalibration(const NamEngine& engine, ChainStateBlockRow& row);\n+  static juce::String irImageFor(const ChainBlock& block, bool namAfter, bool onChain,\n+                                 bool stereoOut, bool dualMono);\n+  juce::var buildChainStatePayload(const ChainStateSnapshot& snapshot) const;\n+  static juce::Array<juce::var>\n+  serializeChainStateLane(const std::vector<ChainStateBlockRow>& rows);\n+  static juce::var serializeChainStateBlock(const ChainStateBlockRow& row);\n+\n   // Helper methods\n   // Attenuation-only unit-energy gain for an IR file, matched to what the\n   // convolver actually runs (rate-corrected, same length cap). `maxIrFileSamples`\ndiff --git a/plugin/src/ProcessorChain.cpp b/plugin/src/ProcessorChain.cpp\nindex f939d6b..369fb31 100644\n--- a/plugin/src/ProcessorChain.cpp\n+++ b/plugin/src/ProcessorChain.cpp\n@@ -1160,267 +1160,266 @@ juce::uint32 TONE3000Processor::getCurrentChainRevision() const {\n   return chainRevision.load();\n }\n \n-juce::var TONE3000Processor::getChainState(int knownRevision) const {\n-  // Per-block copy of everything the payload needs. juce::String and\n-  // juce::var are refcounted, so a row copy is a handful of pointer bumps.\n-  // The DynamicObject building (hash-map inserts, many small allocations)\n-  // is deferred until after chainMutex is released, so a UI resync\n-  // can't stall the audio thread on lock contention.\n-  struct BlockRow {\n-    juce::String id;\n-    bool isInsert = false;\n-    juce::var toneSummary;\n-    int toneId = 0;\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734420611,
+            "ran": 1797734420779,
+            "completed": 1797734421079
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "end": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 703,
+        "output": 70,
+        "reasoning": 84,
+        "cache": {
+          "read": 49664,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291525286001xkIJ21OGeJXcmC",
+      "time": {
+        "created": 1797734421127,
+        "firstToken": 1797734422457,
+        "streamed": 1797734423578,
+        "completed": 1797734423785
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_be09f825e73b413d99a891a0",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && git add plugin/include/Processor.h plugin/src/ProcessorChain.cpp && git status --short && git diff --cached --stat"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "M  plugin/include/Processor.h\nM  plugin/src/ProcessorChain.cpp\n plugin/include/Processor.h    |  50 +++++\n plugin/src/ProcessorChain.cpp | 471 ++++++++++++++++++++++--------------------\n 2 files changed, 292 insertions(+), 229 deletions(-)\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734423314,
+            "ran": 1797734423576,
+            "completed": 1797734423735
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "end": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1484,
+        "output": 80,
+        "reasoning": 139,
+        "cache": {
+          "read": 50176,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291525cef001jJhQh3TqVUW67I",
+      "time": {
+        "created": 1797734423793,
+        "firstToken": 1797734425223,
+        "streamed": 1797734425610,
+        "completed": 1797734621508
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_8bb7cd8144064303aa3ab459",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "cd /Users/julio/Documents/26.2/tone3000-plugin && git commit -m \"refactor: split getChainState into snapshot and serialization helpers\"",
+              "timeout": 600000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "quality sensor: PASS\nbase commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44\nbuild: DspTests and EqPinchTests built successfully\nDspTests: 376/376 passed\nEqPinchTests: passed\ngetChainState: cognitive complexity 1 (limit 15)\nbaseline: no new clang-tidy alerts\n[refactor-get-chain-state-complexity 374ece1] refactor: split getChainState into snapshot and serialization helpers\n 2 files changed, 292 insertions(+), 229 deletions(-)\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797734425302,
+            "ran": 1797734425609,
+            "completed": 1797734621427
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "end": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 495,
+        "output": 91,
+        "reasoning": 5,
+        "cache": {
+          "read": 51456,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291556154001e0S6WYjMTS5vcL",
+      "time": {
+        "created": 1797734621526,
+        "firstToken": 1797734623151,
+        "streamed": 1797734624540,
+        "completed": 1797734624619
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Refatorei `TONE3000Processor::getChainState` em `plugin/src/ProcessorChain.cpp` e declarei os tipos e helpers privados em `plugin/include/Processor.h`.\n\nA função agora só captura o snapshot e monta o payload. A captura continua sob `chainMutex`, com a mesma ordem: revisão, early-out de revisão igual, estado do stereo, lanes e metadados. A serialização continua fora do lock. A complexidade cognitiva caiu de 75 para 1, e os novos helpers ficam todos abaixo de 15.\n\nO commit `374ece1` passou no sensor: build ok, `DspTests` 376/376, `EqPinchTests` ok, sem novos alertas do clang-tidy e sem diretivas de supressão."
+        }
+      ],
+      "snapshot": {
+        "start": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "end": "287ff20fd31b106ae6b02bd91c2e485f15d5d23f",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 221,
+        "output": 176,
+        "reasoning": 40,
+        "cache": {
+          "read": 51968,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291556d70001X9CyRuy0AQs71b",
+      "time": {
+        "created": 1797734624624
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}

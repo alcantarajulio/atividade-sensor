@@ -1,0 +1,6 @@
+# NamBlockSizeTest.NamCpuDoesNotScaleWithPromisedMaxBlockSize na suite inteira, Sat Dec 19 21:18:40 -03 2026
+# commit 739617a, binario Release refeito do codigo limpo
+rodada 1: exit 0 | [  PASSED  ] 376 tests. | NamCpu passou
+rodada 2: exit 0 | [  PASSED  ] 376 tests. | NamCpu passou
+rodada 3: exit 1 | [  PASSED  ] 375 tests.
+[  FAILED  ] 1 test, listed below: | 64-sample callbacks took 0.010338292000000001 s when the host promised 4096 vs 0.0045702080000000001 s when it promised 64; NAM models are being sized from the promise again

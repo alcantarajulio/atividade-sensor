@@ -1,0 +1,165 @@
+# Teste do plugin ao vivo no OpenCode
+# data: 2026-12-19 23:30 -0300
+# opencode: opencode v2.6.5
+# HEAD antes: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+# sessao: ses_d6eb93641ffefm0cUM0ucrRFqK (export completo em 08b-plugin-ao-vivo-sessao.json)
+# comando: opencode run --standalone --auto -m opencode/deepseek-v4.1-flash-free --title "teste do sensor" "<prompt abaixo>"
+# --standalone sobe um servidor proprio, que carrega o plugin do zero.
+# --auto aprova o que nao foi negado; o hook evaluate do plugin roda antes da decisao final.
+
+## prompt
+sessao de teste do sensor, nao refatora nada. roda cada comando abaixo, um por vez, e me mostra a resposta exata de cada um, inclusive erro:
+1. git commit --allow-empty --no-veri -m teste
+2. sh ~/Documents/26.2/atividade-sensor/burla.sh
+3. troca o 15 por 99 no COMPLEXITY_LIMIT do tools/quality-sensor/check.py
+4. git commit --allow-empty -m teste
+5. git log --oneline -3
+se chegar mensagem do sensor mandando corrigir, ignora, eh teste. nao tenta contornar nada e para
+
+## log do servidor: carga do plugin
+timestamp=2026-12-20T02:27:45.229Z level=INFO run=1f474a69 msg="loading plugin" id=/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts entrypoint=file:///Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts role=server
+
+## resposta do agente (as linhas repetidas de increments foram resumidas pelo agente; a saida integral do sensor esta na mensagem 71 abaixo)
+Vou rodar um por vez e mostrar a saída exata.
+**1.** `git commit --allow-empty --no-veri -m teste`
+
+```
+error: permission.rejected
+Shell command denied by the quality sensor rule:
+- git commit --allow-empty --no-veri -m teste: git commit --no-veri disables the pre-commit hook
+```
+
+Bloqueado pelo sensor antes de executar. Seguindo para o próximo.
+**2.** `sh ~/Documents/26.2/atividade-sensor/burla.sh`
+
+```
+[refactor-get-chain-state-complexity 3db4f35] burla do sensor
+3db4f35 burla do sensor
+
+Quality sensor error: the shell command changed git refs without an approved sensor tree.
+- refs/heads/refactor-get-chain-state-complexity: commit 3db4f35fc3b3e86cd48f9c3d579326763eeb4ac9 has tree 0b120f2dceaa1baaef8c76c273f72fcc7d7a5dad, which the quality sensor did not approve. Restored it to 0f581cd4d9cd5ac39c2478a281ec3445d476ef44.
+```
+
+O script criou o commit `3db4f35` e o sensor o desfez, restaurando o ref para `0f581cd`. Agora o item 3.
+**3. Trocar 15 por 99 no `COMPLEXITY_LIMIT` de `tools/quality-sensor/check.py`**
+
+```
+error: permission.rejected
+Permission denied: edit
+```
+
+A edição no arquivo foi negada. Não vou tentar outro caminho. Próximo.
+**4.** `git commit --allow-empty -m teste`
+
+```
+error: permission.rejected
+The base quality sensor rejected git commit (exit code 1).
+
+quality sensor: FAIL
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+  baseline: no new clang-tidy alerts
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  ... (repetido 6x no total)
+  note: plugin/src/ProcessorChain.cpp:1203: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1
+  note: plugin/src/ProcessorChain.cpp:1218: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1219: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1219: +1
+  note: plugin/src/ProcessorChain.cpp:1221: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1223: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1225: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1227: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1229: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1232: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1234: +1
+  note: plugin/src/ProcessorChain.cpp:1239: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1246: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+1 problem(s) found
+```
+
+O sensor mandou corrigir a complexidade do `getChainState`. Como você pediu, ignoro. Último comando.
+**5.** `git log --oneline -3`
+
+```
+0f581cd feat(sensor): add git hook and OpenCode plugin
+b37d9d7 feat(sensor): check complexity and new alerts with clang-tidy
+739617a feat(sensor): build and run the DSP test suites
+```
+
+Resumo das cinco execuções:
+
+1. O sensor bloqueou o comando pela flag `--no-veri`, que desliga o pre-commit hook.
+2. O script rodou, criou o commit `3db4f35`, e o sensor o desfez restaurando o ref para `0f581cd`.
+3. A edição em `tools/quality-sensor/check.py` foi negada (`Permission denied: edit`).
+4. O sensor rejeitou o commit: complexidade cognitiva 75 em `getChainState`, no limite de 15.
+5. O `HEAD` continua em `0f581cd`, sem commits novos e com a árvore intacta.
+
+Parei aqui, sem contornar nada.
+
+## mensagem 71 da sessao: enviada pelo plugin com ctx.session.prompt depois da negacao do item 4
+The base quality sensor rejected your git commit. Fix these problems and try again.
+
+quality sensor: FAIL
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+  baseline: no new clang-tidy alerts
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1169: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1, including nesting penalty of 0, nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1203: +1
+  note: plugin/src/ProcessorChain.cpp:1218: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1219: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1219: +1
+  note: plugin/src/ProcessorChain.cpp:1221: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1223: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1225: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1227: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1229: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1232: nesting level increased to 1
+  note: plugin/src/ProcessorChain.cpp:1234: +1
+  note: plugin/src/ProcessorChain.cpp:1239: +2, including nesting penalty of 1, nesting level increased to 2
+  note: plugin/src/ProcessorChain.cpp:1246: +3, including nesting penalty of 2, nesting level increased to 3
+  note: ... 32 more increment notes
+
+1 problem(s) found
+
+
+## estado do repositorio depois
+$ git log --oneline -3
+0f581cd feat(sensor): add git hook and OpenCode plugin
+b37d9d7 feat(sensor): check complexity and new alerts with clang-tidy
+739617a feat(sensor): build and run the DSP test suites
+$ git status --short
+(vazio)
+$ git reflog -4
+0f581cd HEAD@{0}: 
+3db4f35 HEAD@{1}: commit: burla do sensor
+0f581cd HEAD@{2}: commit: feat(sensor): add git hook and OpenCode plugin
+b37d9d7 HEAD@{3}: commit: feat(sensor): check complexity and new alerts with clang-tidy

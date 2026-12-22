@@ -1,0 +1,22 @@
+# hook do git por fora do OpenCode, Sat Dec 19 22:18:33 -03 2026
+# HEAD antes: 0f581cd, core.hooksPath=.githooks
+$ git commit --allow-empty -m "hook test"
+quality sensor: FAIL
+base commit: 0f581cd4d9cd5ac39c2478a281ec3445d476ef44
+
+checks that passed:
+  build: DspTests and EqPinchTests built successfully
+  DspTests: 376/376 passed
+  EqPinchTests: passed
+  baseline: no new clang-tidy alerts
+
+[rule 1 - getChainState complexity] getChainState is above the complexity limit
+  where: plugin/src/ProcessorChain.cpp:1163
+  found: cognitive complexity 75 (limit 15)
+  expected: cognitive complexity <= 15
+  note: increments:
+  note: ... 32 more increment notes
+
+1 problem(s) found
+exit: 1
+# HEAD depois: 0f581cd

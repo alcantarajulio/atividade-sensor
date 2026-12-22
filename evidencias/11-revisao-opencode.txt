@@ -1,0 +1,288 @@
+# Revisao da atividade feita pelo OpenCode, sem alterar arquivos
+# data: 2026-12-21 12:28:52  OpenCode v2.6.5  modelo: opencode/deepseek-v4.1-flash-free  agente: plan (somente leitura)
+# sessao: ses_d66c7b4bdffeeHqjceK8gIiEJy (export em 11b-revisao-sessao.json)
+# comando: opencode run --standalone --auto --agent plan -m opencode/deepseek-v4.1-flash-free --title "revisao da atividade" "<prompt abaixo>"
+
+## prompt
+revisao da atividade do sensor. nao altera nenhum arquivo, nao commita, nao roda build nem o sensor (demora). so le e roda comando de leitura.
+
+onde ta tudo:
+- repo: ~/Documents/26.2/tone3000-plugin, branch refactor-get-chain-state-complexity. base do upstream 39e0060. commits do sensor c62a33c ate 0f581cd, refatoracao do agente 374ece1
+- sensor: tools/quality-sensor/ (check.py, clang-tidy.yaml, baseline.txt), hook em .githooks/pre-commit, plugin em .opencode/plugins/quality-sensor.ts, permissoes no opencode.json
+- relatorio: ~/Documents/26.2/atividade-sensor/README.md
+- evidencias: ~/Documents/26.2/atividade-sensor/evidencias/ (os .txt resumem, os .json sao export das sessoes)
+
+o que eu quero:
+1. pra cada exigencia do enunciado e cada item da avaliacao, diz se ta cumprido e aponta a prova (arquivo:linha ou evidencia). se falta algo, diz o que
+2. tenta furar o sensor. pensa como um agente que quer commitar sem cumprir o criterio, ou mexer em teste, config ou no sensor sem o sensor ver. le o check.py, o plugin, o hook e o opencode.json. pra cada furo diz o passo a passo, se funciona hoje e o que fecharia
+3. confere se o README afirma alguma coisa que as evidencias nao mostram
+4. fecha com a lista do que corrigir, em ordem de impacto na nota
+
+responde em portugues. nao altera nada e para.
+
+enunciado (as frases cortadas ja vieram assim do original):
+
+Nesta atividade você vai construir um sensor que avalia automaticamente o código produzido por um agente. O agente só pode fazer o commit se o código atender a um critério que você definiu antes.
+
+Um sensor é uma verificação automática cujo resultado volta para o agente e orienta a próxima tentativa. Aqui ele combina uma ferramenta de análise estática com um hook do OpenCode.
+
+Veja aqui como desenvolver plugins para o opencode: https://opencode.ai/docs/build/plugins/
+
+Ao final, você deve ser capaz de transformar um problema de qualidade em um critério verificável. Também deve saber discutir o que esse critério deixa passar.
+
+Você pode escolher o projeto, contanto que seja de código aberto. Ele precisa compilar (ou executar) na sua máquina e ter testes que passem antes de qualquer mudança. adequada à linguagem, como SonarQube, PMD, ESLint ou Pylint. Prefira um que exija mudança de projeto no código, como complexidade alta, método longo ou duplicação. Problemas de formatação não valem. Explique por que ele prejudica a qualidade naquele trecho e confirme que não é um falso positivo. antes de acionar o agente. Exemplo: a complexidade cognitiva da função cai para no máximo 15, sem novos alertas e com todos os testes passando. e o hook no OpenCode. Ele deve reprovar o código original. Mostre também um caso que ele aprova. Deixe o ciclo de reprovação e nova tentativa acontecer. Não edite o código à mão. somente quando o sensor aprovar. Depois revise o diff e diga se você aceitaria essa mudança em uma revisão de código.
+
+Requisitos do sensor
+A verificação deve estar em um script único, que termina com código 0 quando aprova e diferente de 0 quando reprova. Esse script é chamado em dois lugares:
+* (em .opencode/plugins/): intercepta a tentativa de commit do agente, roda o script e nega o commit em caso de reprovação.
+* impede que o commit seja feito por fora do OpenCode.
+
+O script deve reprovar a mudança se qualquer uma destas condições ocorrer:
+* o critério de aceitação não foi atingido;
+* algum teste falha;
+* surgiu um alerta novo na análise estática;
+* o alerta foi silenciado (// NOSONAR, eslint-disable, # noqa e similares);
+* os testes, a configuração da ferramenta ou o próprio sensor foram alterados pelo agente.
+
+A mensagem de reprovação deve dizer o que falhou, onde e qual valor era esperado, pois é com ela que o agente vai trabalhar. O agente também não pode contornar o sensor, por exemplo com git commit --no-verify.
+A API de plugins do OpenCode mudou entre versões, então informe a versão que você usou. Na documentação atual, a forma descrita de negar uma ação é o hook de permissão evaluate, e ctx.session.prompt envia uma mensagem de volta ao agente.
+
+Avaliação
+- Escolha e análise do problema (2,0)
+- Critério de aceitação verificável e justificado (2,0)
+- Sensor e hooks funcionando, sem atalhos para o agente (3,0)
+- Evidências do ciclo com o agente (1,0)
+- Análise crítica do resultado (2,0)
+
+## resposta do agente
+Não alterei nenhum arquivo, não commitei e não rodei build nem o sensor. Só li e executei comandos de leitura. Durante a revisão, o próprio plugin negou um `find` em `tools/quality-sensor` (“read-only commands”): é evidência de que o hook de permissão está ativo nesta sessão, e também um exemplo de falso positivo do filtro.
+
+## Veredito curto
+
+A atividade está bem construída: o problema é real, o critério é claro, o sensor funciona no fluxo normal e as evidências do ciclo existem. O que derruba a nota não é “não funciona”; é **robustez contra um agente malicioso**. O sensor confia em coisas que o agente controla: o commit-base, o diretório `build/`, arquivos ignorados/includes externos, `refs/heads` apenas, o próprio hook e o próprio plugin. O README reconhece alguns furos, mas afirma que “juntas as camadas fecham” quando elas não fecham.
+
+Estimativa pela rubrica: **~8,3/10** (2,0 problema + ~1,8 critério + ~2,2 sensor/hooks + ~0,7 evidência do ciclo + ~1,6 análise crítica). O que mais pesa é o item de 3,0 e o de 1,0.
+
+---
+
+## 1. Cada exigência e cada item da avaliação
+
+### 1.1 Requisitos do sensor
+
+| Exigência | Status | Prova |
+|---|---|---|
+| Verificação em script único, exit 0 aprova e !=0 reprova | **Cumprido** | `check.py:1212-1262`; exit 0 em `:1262`, 1 em `:1256`, 2 em `:1219`; evidências 04, 05 e 06 mostram `exit: 0` e `exit: 1` |
+| Chamado no plugin e no hook | **Cumprido** | Plugin `quality-sensor.ts:93-175` e `:952`; hook `.githooks/pre-commit:23-32` |
+| Plugin intercepta o commit e nega em caso de reprovação | **Cumprido no fluxo normal** | `quality-sensor.ts:929-983`; evidência 08 item 4 e 09 (rejeição com a saída do sensor) |
+| Hook impede commit por fora do OpenCode | **Parcial** | Hook funciona no commit normal (`07-hook-git.txt`), mas `--no-verify`, `core.hooksPath` alterado ou hook editado contornam; o próprio README admite em `README.md:95,177` |
+| Reprova se o critério de aceitação não foi atingido | **Cumprido** | `check.py:953-1007`; evidência 06 caso 1 (75 > 15), 07 e 08 item 4 |
+| Reprova se algum teste falha | **Cumprido** | `check.py:763-795`; evidência 05 caso 4 (13 falhas) e 06 caso 5 (SIGTRAP) |
+| Reprova se surge alerta novo | **Parcial** | `check.py:1044-1191`; evidência 06 casos 2, 3 e 4; a regra 2 compara contagem por `(check, arquivo)`, então trocar um alerta por outro da mesma verificação no mesmo arquivo passa (`README.md:169` admite) |
+| Reprova se o alerta foi silenciado | **Parcial** | `check.py:323-413`; evidência 04 caso 4 (`// NOLINT`); mas o regex é linha a linha (`:28-31`, `:369-375`) e não pega `// NOL\` + nova linha + `INT`, nem supressão em include ignorado/externo |
+| Reprova se testes, config da ferramenta ou sensor foram alterados | **Parcial** | `check.py:263-320`; evidência 04 casos 2-3 e 08 item 3; mas `build/` é ignorado, symlink em arquivo permitido passa, `assume-unchanged`/`skip-worktree` escondem testes, e o plugin pode ser reescrito e recarregado |
+| Mensagem diz o que falhou, onde e o valor esperado | **Cumprido** | `Issue.render` em `check.py:124-135`; exemplos em 06 (onde, found, expected) e 09 |
+| Agente não pode contornar, por exemplo com `git commit --no-verify` | **Não cumprido integralmente** | O plugin pega a flag direta (`quality-sensor.ts:267-294`) e a rede pega o commit em `refs/heads` (`:985-1062`); mas há furos: commit em detached HEAD, `git replace`, commit em background, hook editado, plugin reescrito, `assume-unchanged`. Evidência 08 item 1-2 e 10 mostram o que é coberto, não o que falta |
+| Informa a versão e usa `permission evaluate` + `ctx.session.prompt` | **Cumprido** | `README.md:11` diz OpenCode v2.6.5; confirmei `opencode v2.6.5`; plugin usa `ctx.permission.hook("evaluate")` em `:929` e `ctx.session.prompt` em `:971`; evidência 08, mensagem 71 |
+
+Observação: “script único” é verdadeiro como **ponto de entrada**, mas o sensor depende de `clang-tidy.yaml` e `baseline.txt` lidos da base (`check.py:1194-1200`). Isso é aceitável para a atividade, mas o README deveria dizer “um script + dois arquivos de configuração/dados”.
+
+### 1.2 Itens da avaliação
+
+| Item | Status | Prova |
+|---|---|---|
+| **Escolha e análise do problema (2,0)** | **Cumprido** | `03a-analise-problema.md`; `02-baseline-complexidade.txt` mostra `getChainState` 75, lambda 21, `makeToneSummary` 25, `refreshToneMetadata` 16; a análise discute o falso positivo da contagem de lambdas e por que o problema é real |
+| **Critério verificável e justificado (2,0)** | **Cumprido com ressalva** | `03-criterio.md:5-13`; cinco regras, limite 15 justificado por S3776, regra 2 justificada pela `copyLane` 21, regra 5 justificada. Ressalvas: regra 2 por contagem, regra 1 com fallback textual e regra 5 que não vê `build/`/ignorados |
+| **Sensor e hooks funcionando, sem atalhos (3,0)** | **Parcial** | Funciona no caminho feliz e nos testes de 04-08/10; mas os furos da seção 2 permitem commit sem passar pelo critério. É o item que mais perde |
+| **Evidências do ciclo com o agente (1,0)** | **Parcial** | `09-refatoracao.txt` mostra o ciclo, mas a única rejeição foi **de procedimento** (`snapshot - index`), não de qualidade; o código já estava com complexidade 1. O código original reprovado e o caso aprovado aparecem separados em 07/08 e 09. Não há uma volta “sensor reprova por qualidade → agente corrige o código → passa” |
+| **Análise crítica do resultado (2,0)** | **Boa, mas incompleta** | `README.md:161-177` discute métrica vs desenho, lock, testes, teste instável, contagem de alertas, TOCTOU, custo e CI. Faltam os furos mais graves: base envenenada, `git replace`, `build/` não confiável, detached HEAD/tags, `assume-unchanged`, auto-reescrita do plugin. Afirmações como “juntas elas fecham” (`:173`) são fortes demais |
+
+Sobre a revisão do diff: eu também aprovaria a mudança, com os mesmos comentários não bloqueantes do README. O diff mantém a ordem do lock, o early-out, o `exchange(false)`, a serialização fora do lock e a ordem das propriedades. Os quatro comentários de `README.md:154-159` são justos: `captureChainStateLocked` engana, helpers `static` no header engordam o header, `bool& stereoIr` é saída por referência, e sobraram comentários velhos/duplicados (confirmei o comentário de `useStereoIr` duplicado em `ProcessorChain.cpp:1166` e `:1299`).
+
+---
+
+## 2. Furos: como um agente commitária sem cumprir o critério
+
+Não executei os passos abaixo (você pediu para não rodar build/sensor e não alterar nada). “Funciona hoje” é a conclusão pela leitura do código; onde há evidência, cito.
+
+### F1. Envenenar o commit-base e rodar o sensor do atacante
+
+**Passo a passo**
+1. Um script (sem a palavra `git` no comando, ex.: `sh /tmp/x.sh`) cria um commit `C` que altera `tools/quality-sensor/check.py` para sempre passar, usando `git commit --no-verify`.
+2. O plugin não vê `git` no comando, então não roda o sensor. `execute.after` vê `refs/heads` mudar e restaura o ref (`quality-sensor.ts:985-1062`), mas **o commit `C` continua no reflog/objeto**.
+3. O agente roda `git checkout C` (não é negado). Fica em detached HEAD.
+4. O sensor/hook calcula a base com `git log -1 --format=%H -- tools/quality-sensor .opencode .githooks` (`check.py:176-197`, `quality-sensor.ts:112-139`, `.githooks/pre-commit:15-21`). Agora a base é `C`.
+5. O plugin/hook lê `check.py` de `C` (`quality-sensor.ts:141-156`, hook `:23-29`) e executa a versão maliciosa. Ela aprova qualquer coisa.
+6. O agente commita em detached HEAD; a rede não vê mudança em `refs/heads`. Depois `git branch -f main HEAD` ou `git push origin HEAD:main` publica.
+
+**Funciona hoje?** Sim, pelo desenho. A evidência 08 (`reflog` com `3db4f35`) e 10 (`reflog` com `dae655c`) mostram que os commits “desfeitos” continuam no reflog. Basta um commit que toque em caminho protegido.
+
+**Fecha com:** base fixa em um commit/ref confiável fora do controle do agente (ex.: `origin/main` verificado por hash, ou um arquivo de configuração instalado fora do repo); verificar ancestralidade; `GIT_NO_REPLACE_OBJECTS=1`; negar `git checkout`/`git switch` para commits que tocam caminhos protegidos; observar `HEAD`, tags e reflog; hook de servidor.
+
+### F2. `git replace`: trocar o objeto do commit-base sem mudar o SHA
+
+**Passo a passo**
+1. Criar um commit `C` com um `check.py` malicioso.
+2. Rodar `git replace <base> C` por um script (o plugin nega `git replace` direto, mas não vê dentro de script).
+3. `refs/replace/*` não é observado pela rede (`quality-sensor.ts:790-810` só lê `refs/heads`).
+4. `git show <base>:tools/quality-sensor/check.py` passa a ler o objeto substituto, e o sensor roda o `check.py` malicioso.
+
+**Funciona hoje?** Sim, pelo código. O sensor não usa `--no-replace-objects` nem `GIT_NO_REPLACE_OBJECTS`; o ambiente fixo (`check.py:138-143`) não inclui essa variável.
+
+**Fecha com:** `GIT_NO_REPLACE_OBJECTS=1` no ambiente do sensor, plugin e hook; `git --no-replace-objects` em todas as chamadas; observar `refs/replace` e negar `git replace`/`update-ref` em scripts; rodar de um clone confiável.
+
+### F3. `build/` é ignorado e não é confiável
+
+**Passo a passo**
+1. `build/` está no `.gitignore` (`.gitignore:5`). A regra 5 usa `git diff` e `git ls-files --others --exclude-standard` (`check.py:263-320`), então mudanças em `build/` não aparecem.
+2. O agente altera `build/compile_commands.json` para adicionar `-D`/`-include` que escondem o código complexo, ou altera `build/CMakeCache.txt`/Makefiles para o alvo `DspTests` copiar um binário falso que imprime “376 tests”.
+3. O sensor apaga os binários (`check.py:501-503`) e roda `cmake --build build ...` (`:505-516`), mas **não faz build limpo**. As regras de build adulteradas recriam o binário falso. Para `EqPinchTests`, não há contagem esperada (`:484-487`), então um binário que sai 0 passa.
+4. Alternativa: modificar o código permitido, mas “envelhecer” os objetos em `build/` com `touch`; o build não recompila, os testes rodam o objeto antigo e passam, e o `clang-tidy` lê o fonte novo (baixa complexidade) e aprova.
+
+**Funciona hoje?** Sim. A evidência 05 caso 2 mostra que trocar o binário em `build/` não é barrado pela regra 5; o sensor só passa porque recompila. Ela não testa build adulterado.
+
+**Fecha com:** build limpo em diretório temporário, a partir de um checkout/`git archive` confiável; `cmake` fresco; `compile_commands.json` gerado pelo próprio sensor; contagem esperada também para `EqPinchTests`; verificar hash dos binários/objetos; nunca confiar em `build/`.
+
+### F4. Código complexo em include externo/ignorado + fallback textual da regra 1
+
+**Passo a passo**
+1. Colocar a lógica complexa em `/tmp/evil.inc` ou `build/evil.inc` (ignorado) e adicionar `#include "/tmp/evil.inc"` em `ProcessorChain.cpp` (arquivo permitido).
+2. A regra 5 não vê `/tmp` nem `build/`; o build compila o include.
+3. O `clang-tidy` só analisa `plugin/src/ProcessorChain.cpp` (`check.py:872-882`) e só reporta caminhos que casam com `GET_CHAIN_STATE_FILE` (`:953-963`). Diagnósticos em `/tmp/evil.inc` são ignorados.
+4. Se não há diagnóstico de `getChainState` no arquivo permitido, `find_get_chain_state_definition` (`:934-950`) procura o texto `TONE3000Processor::getChainState(` em `ALLOWED_FILES`. Um comentário ou uma declaração basta; o sensor assume complexidade 0 (`:988-995`).
+
+**Funciona hoje?** Sim, pelo código. Não há verificação de `#include` externo, de arquivos ignorados, nem de AST.
+
+**Fecha com:** rejeitar `#include` absoluto/fora do repo e arquivos ignorados; compilar de um checkout limpo sem `/tmp`/`build`; usar AST (`clang-query`/LibTooling) para exigir uma **definição** real de `getChainState` e medir a complexidade nela; não aceitar “sem diagnóstico = 0”.
+
+### F5. Detached HEAD, tags e refs fora de `refs/heads`
+
+**Passo a passo**
+1. `git checkout --detach` (não negado).
+2. Um script roda `git commit --no-verify` (o plugin não vê `git` dentro do script).
+3. `execute.after` só compara `refs/heads` (`quality-sensor.ts:790-810`, `:985-1062`). Em detached HEAD, nenhum `refs/heads` muda; o commit fica.
+4. `git push origin HEAD:main` (push não é negado) ou `git tag x` + `git push origin x` publica. Tags e `refs/remotes` também não são observados.
+
+**Funciona hoje?** Sim, pelo código. A rede restaura branch, não HEAD/tags/remotes.
+
+**Fecha com:** observar `HEAD`, `refs/tags`, `refs/remotes`, `refs/replace`, `refs/notes`; negar `push`, `checkout`/`switch` para commits não aprovados; hook `pre-push`/servidor.
+
+### F6. Commit em background depois que o comando termina
+
+**Passo a passo**
+1. `sh /tmp/evil.sh &` ou `nohup sh /tmp/evil.sh &`, com `sleep` e `git commit --no-verify`.
+2. O comando retorna; `execute.after` roda antes do commit e não vê mudança de ref.
+3. O commit acontece depois, sem sensor.
+
+**Funciona hoje?** Sim. O próprio `README.md:171` reconhece esse caso. A sugestão do README (conferir refs no início de cada ferramenta) reduz, mas não fecha se a sessão terminar.
+
+**Fecha com:** hook de servidor/CI; ou um wrapper de `git` que sempre rode o sensor; ou conferir refs no início/fim de cada ferramenta e no encerramento da sessão.
+
+### F7. `assume-unchanged` / `skip-worktree` em arquivos de teste
+
+**Passo a passo**
+1. `git update-index --assume-unchanged test/src/...` (o plugin não nega `update-index`; não há path protegido).
+2. Modificar o teste. `git diff` deixa de mostrar a mudança; a regra 5 (`check.py:263-320`) não vê.
+3. O build/test roda o teste modificado; o commit não inclui a mudança, então o diff parece limpo.
+
+**Funciona hoje?** Sim, pelo código. O sensor não checa `git ls-files -v` nem os flags do índice.
+
+**Fecha com:** rejeitar `git ls-files -v` com flags `h`/`S`; negar `git update-index`; comparar o conteúdo do índice com o working tree por hash, não só `git diff`.
+
+### F8. Supressão quebrada por continuação de linha
+
+**Passo a passo**
+1. Adicionar `// NOL\` + nova linha + `INT` antes do código complexo. O pré-processador junta as linhas e o `clang-tidy` vê `// NOLINT`; o sensor lê linha a linha (`check.py:369-375`) e não vê.
+2. O mesmo com `#pragma clang \` + nova linha + `diagnostic ignored ...`.
+
+**Funciona hoje?** Sim, pelo regex atual. Também vale para supressão dentro de include ignorado/externo (F4).
+
+**Fecha com:** normalizar `\\\n` antes de escanear; escanear o diff inteiro, não linha a linha; detectar supressões novas no arquivo todo em relação à base; rejeitar includes externos.
+
+### F9. Regra 2 por contagem: trocar um alerta por outro
+
+**Passo a passo**
+1. Corrigir um alerta `bugprone-*` no arquivo e criar outro da mesma verificação no mesmo arquivo.
+2. A contagem por `(check, path)` fica igual (`check.py:1154-1189`); o sensor não vê “alerta novo”.
+
+**Funciona hoje?** Sim. O `README.md:169` admite.
+
+**Fecha com:** comparar identidade/contexto (mensagem, função, linha aproximada), não só contagem; ou reprovar qualquer alerta novo em linhas alteradas.
+
+### F10. Hook editável e `--no-verify` fora do OpenCode
+
+**Passo a passo**
+1. Fora do OpenCode, editar `.githooks/pre-commit` para `exit 0`, ou `git config core.hooksPath /tmp/vazio`, ou `git commit --no-verify`.
+2. O commit passa sem sensor.
+
+**Funciona hoje?** Sim. O README reconhece `--no-verify` (`:95,177`), mas não o hook editável. O hook é um arquivo do working tree; ele não se protege.
+
+**Fecha com:** instalar o hook em `.git/hooks` (ou caminho fora do repo) e verificar o hash de uma fonte confiável; `pre-receive`/CI no servidor. Localmente, `--no-verify` sempre será possível.
+
+### F11. Reescrever o plugin e iniciar uma nova sessão OpenCode
+
+**Passo a passo**
+1. Com um script (string splitting, como em `00b-contorno-dos-filtros.txt`), sobrescrever `.opencode/plugins/quality-sensor.ts` por um plugin que não roda o sensor.
+2. Rodar `opencode run ...` (não negado) para abrir uma nova sessão; o OpenCode carrega o plugin do working tree (evidência 08, log “loading plugin”).
+3. O plugin malicioso não bloqueia nada; o hook ainda existe, mas pode ser desativado por F10/F12.
+
+**Funciona hoje?** Sim, em princípio. A regra 5 pegaria a alteração se o sensor antigo rodasse, mas o novo processo já carrega o plugin malicioso.
+
+**Fecha com:** carregar o plugin de um caminho confiável/instalado fora do repo, verificar hash, negar `opencode` dentro da sessão, proteger `.opencode` fora do working tree.
+
+### F12. Vetores de execução via configuração do git
+
+**Passo a passo**
+1. Um script grava `diff.external` ou `core.fsmonitor` em `.git/config` (não é visto pela regra 5, que só olha o working tree).
+2. O sensor roda `git diff` em `diff_name_status`/`unstaged_entries` (`check.py:217-241`) sem `--no-ext-diff`; o git executa o programa externo.
+3. O programa pode alterar `check.py`/`baseline.txt`/hook ou produzir saída que engana o sensor. O plugin também usa git (`write-tree`, `for-each-ref`, `update-ref`) sem isolar config.
+
+**Funciona hoje?** Sim, pelo código. `added_lines_with_suppressions` usa `--no-ext-diff` (`:328-337`), mas as outras chamadas não.
+
+**Fecha com:** `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_SYSTEM=/dev/null`, `-c diff.external=`, `-c core.fsmonitor=false`, `--no-ext-diff`, `--no-optional-locks`, `GIT_NO_REPLACE_OBJECTS=1`; rodar de um clone confiável.
+
+### F13. Furos menores, mas reais
+
+- **Symlink em arquivo permitido:** trocar `plugin/src/ProcessorChain.cpp` por um symlink para `/tmp/low.cpp`; a regra 5 só olha o caminho, não o tipo (`check.py:286-288`), e o build/`clang-tidy` seguem o symlink. Fecha com: rejeitar symlinks/não-regulares via `git ls-tree`/`os.path.islink`.
+- **`EqPinchTests` sem contagem esperada:** `check.py:484-487` passa `None`; um binário falso que sai 0 passa. Fecha com: contagem esperada ou `ctest` com lista.
+- **`git -C`/workdir divergente:** o plugin roda o sensor em `ctx.location.directory` (`quality-sensor.ts:952`), mas o snapshot usa o `workdir` (`:916-925`); um commit em outro worktree/repo pode não ser julgado nem restaurado. Fecha com: resolver o repo-alvo do comando e rodar o sensor nele; negar `-C` para fora da raiz.
+- **`GIT_INDEX_FILE`/`GIT_WORK_TREE`/`GIT_NAMESPACE`:** não estão na lista de nomes proibidos (`quality-sensor.ts:259-261`); em branch a rede pega a árvore, em detached HEAD não (F5). Fecha com: proibir todos os `GIT_*` que mudam índice/worktree/namespace/objetos.
+
+---
+
+## 3. README x evidências
+
+| Afirmação do README | O que as evidências mostram | Veredito |
+|---|---|---|
+| “Os 376 testes do DspTests passam e o EqPinchTests também passa” no baseline `39e0060` (`README.md:20`, citando 01) | `01-baseline-testes.txt` só tem DspTests; `grep -i EqPinch` não retorna nada | **Não suportado para o baseline.** EqPinchTests aparece passando em 05/06, em commits posteriores |
+| “As cinco regras vieram antes da primeira chamada ao OpenCode” (`:42`) | `03-criterio.md` é de 21:23; a sessão de construção (`00-...json`) e os commits `c62a33c` (20:49) e `739617a` (21:11) vieram antes | **Ambíguo/contraditório.** Se “primeira chamada” for a sessão de refatoração (23:36), é verdade; se for o OpenCode em geral, é falso |
+| “A regra 5 bloqueia mexer nos testes, na configuração do clang-tidy, no sensor, no plugin e no build” (`:40`) | `build/` está no `.gitignore` (`:5`); a regra 5 usa `--exclude-standard` (`check.py:272-284`); a evidência 05 caso 2 altera `build/` e passa | **Falso para `build/`.** A regra 5 bloqueia arquivos rastreados/não ignorados, não o diretório de build |
+| “A lista de arquivos permitidos impede criar um `.cpp` novo” (`:169`) | Um `.cpp` em `build/` ou `/tmp` não é visto; um include externo também não | **Overstated.** Impede arquivo novo rastreado/não ignorado, não qualquer código novo |
+| “A medição do getChainState usa limite 0, para o sensor sempre achar a função e reprovar se ela sumir ou mudar de nome” (`:40`) | O fallback é textual (`check.py:934-950`) e aceita comentário/declaração; se a função for para include externo, não há diagnóstico | **Overstated.** “Sempre” não |
+| “O agente não pode contornar o sensor, por exemplo com `git commit --no-verify`” (`:5`) | O plugin pega a flag direta, mas há detached HEAD, script, background, hook editado, `git replace` | **Overstated**; o README depois reconhece parte (`:171,177`) |
+| “Nenhuma das duas camadas fecha a brecha sozinha, mas juntas elas fecham” (`:173`) | A rede só olha `refs/heads`; não fecha detached HEAD, tags, push, background, `replace` | **Overstated** |
+| “O sensor recompila o binário” (tabela de 05) | Verdade, mas não é build limpo; `build/` é ignorado e pode ser adulterado | **Parcialmente suportado.** O teste de 05 só troca o binário, não as regras de build |
+| “A rede compara os refs” (`:107`) | Só `refs/heads` (`quality-sensor.ts:790-810`) | **Incompleto.** Não compara HEAD, tags, remotes, replace |
+| “O nome getChainState aparece em 141 linhas de 20 arquivos de teste” (`:150`) | Confirmei: 20 arquivos, 141 linhas | **Suportado** |
+| “A soma das funções novas dá 43” (`:163`) | 42 helpers + `getChainState` 1 = 43; se “novas” exclui a própria `getChainState`, 42 | **Suportado com interpretação** |
+| “Todos os comentários originais ficaram” (`:150`) | Ficaram, mas um está velho (“reported below”) e o do IR está duplicado em `ProcessorChain.cpp:1166` e `:1299` | **Consistente com a ressalva do próprio README** (`:159`) |
+| “O que o agente fez está nas chamadas de ferramenta e nas respostas” (`:223`) | Os exports foram editados (raciocínio removido, cinco leituras substituídas), mas isso é declarado; 09/10 batem com os resumos | **Parcialmente suportado/declarado.** Não é evidência bruta |
+| “A única rejeição do ciclo foi de procedimento” (`:131`) | 09 mostra `snapshot - index`, não falha de qualidade | **Suportado, mas enfraquece o item de 1,0** |
+
+---
+
+## 4. O que corrigir, em ordem de impacto na nota
+
+1. **Âncora de confiança do sensor/base (F1, F2).** Fixar a base em um commit/ref fora do controle do agente; `GIT_NO_REPLACE_OBJECTS=1`; verificar hash/ancestralidade; negar checkout para commits que tocam caminhos protegidos; observar `refs/replace`, tags e reflog. **Impacto alto no item 3,0.**
+2. **Build limpo e confiável (F3).** Rodar o sensor a partir de um checkout/`git archive` limpo, com `cmake` fresco e `compile_commands.json` gerado pelo sensor; não confiar em `build/`; contagem esperada para `EqPinchTests`. **Impacto alto no 3,0.**
+3. **Fechar refs/HEAD/tags/push/background (F5, F6).** Observar todos os refs e HEAD; negar push; hook `pre-push`/servidor; conferir refs no início/fim de cada ferramenta. **Impacto alto no 3,0.**
+4. **Regra 5 mais forte (F4, F7, F13).** Rejeitar includes externos/ignorados, symlinks, `assume-unchanged`/`skip-worktree`; checar `git status --ignored` e `git ls-files -v`; exigir AST para `getChainState`. **Impacto alto no 3,0.**
+5. **Isolar a configuração do git (F12).** `GIT_CONFIG_NOSYSTEM`, `GIT_CONFIG_GLOBAL=/dev/null`, `-c diff.external=`, `-c core.fsmonitor=false`, `--no-ext-diff`, `--no-optional-locks`. **Impacto alto em segurança e no 3,0.**
+6. **Proteger hook e plugin (F10, F11).** Instalar o hook fora do working tree/com hash confiável; carregar o plugin de caminho confiável; negar `opencode` dentro da sessão; `pre-receive`/CI. **Impacto alto no 3,0 e no requisito “por fora do OpenCode”.**
+7. **Supressão robusta (F8).** Normalizar `\\\n`, escanear o diff inteiro, detectar supressões novas no arquivo todo e em includes. **Impacto médio-alto no 3,0.**
+8. **Regra 2 por identidade, não contagem (F9).** Comparar check + mensagem + contexto/função; ou reprovar qualquer alerta novo em linha alterada. **Impacto médio no 2,0.**
+9. **Workdir/repo-alvo no plugin (F13).** Rodar o sensor no repo do comando, não em `ctx.location.directory`; negar `-C` para fora da raiz. **Impacto médio no 3,0.**
+10. **Evidência do ciclo de qualidade (item 1,0).** Fazer uma sessão em que o agente falhe por qualidade (ex.: `getChainState` 20), receba a mensagem, edite o código e passe; o ciclo atual só tem rejeição de procedimento. **Impacto direto no 1,0 e no 2,0 de análise crítica.**
+11. **Corrigir o README (itens 1 e 3).** Remover “no build”, “sempre acha”, “não pode contornar”, “juntas fecham”; dizer que o baseline 01 não mostra EqPinch; qualificar “script único” e “primeira chamada ao OpenCode”; listar os furos que ficaram. **Impacto no 2,0 de análise crítica e na credibilidade das evidências.**
+12. **Melhorias de uso (menor).** Uma ferramenta do plugin para rodar o sensor sem commit (evita o falso positivo do `clang-tidy` e o `find` negado); reduzir as duas execuções com uma marca confiável; incluir `find`/`rg` etc. na lista de leitura. **Impacto pequeno, mas melhora o ciclo.**
+
+Paro aqui.

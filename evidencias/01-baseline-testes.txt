@@ -1,0 +1,1085 @@
+Sat Dec 19 19:15:57 -03 2026
+refactor-get-chain-state-complexity
+39e00606870ef0532c8020a029fde9e1d922106f
+opencode v2.6.5
+[ 16%] Built target NAM
+[ 20%] Built target gtest
+[100%] Built target DspTests
+[==========] Running 376 tests from 50 test suites.
+[----------] Global test environment set-up.
+[----------] 8 tests from ChainSnapshotMigration
+[ RUN      ] ChainSnapshotMigration.CurrentSnapshotsPassThroughUntouched
+[       OK ] ChainSnapshotMigration.CurrentSnapshotsPassThroughUntouched (0 ms)
+[ RUN      ] ChainSnapshotMigration.TrunkBlocksUpToTheTapBecomeTheHead
+[       OK ] ChainSnapshotMigration.TrunkBlocksUpToTheTapBecomeTheHead (0 ms)
+[ RUN      ] ChainSnapshotMigration.ARightTrunkGivesItsBlocksToTheHead
+[       OK ] ChainSnapshotMigration.ARightTrunkGivesItsBlocksToTheHead (0 ms)
+[ RUN      ] ChainSnapshotMigration.EmptySlotsAheadOfTheTapTravelWithIt
+[       OK ] ChainSnapshotMigration.EmptySlotsAheadOfTheTapTravelWithIt (0 ms)
+[ RUN      ] ChainSnapshotMigration.UnbranchedAndStaleTapsRestoreUnbranched
+[       OK ] ChainSnapshotMigration.UnbranchedAndStaleTapsRestoreUnbranched (0 ms)
+[ RUN      ] ChainSnapshotMigration.AMonoSnapshotKeepsPlayingWhatItPlayed
+[       OK ] ChainSnapshotMigration.AMonoSnapshotKeepsPlayingWhatItPlayed (0 ms)
+[ RUN      ] ChainSnapshotMigration.MigratingTwiceChangesNothing
+[       OK ] ChainSnapshotMigration.MigratingTwiceChangesNothing (0 ms)
+[ RUN      ] ChainSnapshotMigration.ALegacyStateRestoresBranchedAndSavesInTheCurrentShape
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] Preparing IR model: cab.wav (72080 bytes)
+[ModelLoader] Preparing IR model: cab.wav (72080 bytes)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] Preparing IR model: cab.wav (72080 bytes)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[Processor] releaseResources() called
+[Processor] Destructor called
+[ChainEdit] Output muted for 87 ms (waited on model loads)
+[       OK ] ChainSnapshotMigration.ALegacyStateRestoresBranchedAndSavesInTheCurrentShape (113 ms)
+[----------] 8 tests from ChainSnapshotMigration (113 ms total)
+
+[----------] 6 tests from AuditionTest
+[ RUN      ] AuditionTest.PlaysOnAnInsertSlotWithoutJoiningTheChain
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] AuditionTest.PlaysOnAnInsertSlotWithoutJoiningTheChain (215 ms)
+[ RUN      ] AuditionTest.CommitKeepsTheToneAsOneUndoStep
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] AuditionTest.CommitKeepsTheToneAsOneUndoStep (400 ms)
+[ RUN      ] AuditionTest.PlaysInPlaceOfABlocksToneAndGivesItBack
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] AuditionTest.PlaysInPlaceOfABlocksToneAndGivesItBack (530 ms)
+[ RUN      ] AuditionTest.CommitInPlaceUndoesToTheBlocksOwnTone
+[ModelLoader] Failed to open stream for model URL (network down or unreachable, last HTTP status 0): https://test.invalid/cab.wav
+[       OK ] AuditionTest.CommitInPlaceUndoesToTheBlocksOwnTone (398 ms)
+[ RUN      ] AuditionTest.TheNextToneTakesOverTheSameBlock
+[       OK ] AuditionTest.TheNextToneTakesOverTheSameBlock (356 ms)
+[ RUN      ] AuditionTest.AWholeChainRestoreEndsIt
+[       OK ] AuditionTest.AWholeChainRestoreEndsIt (180 ms)
+[----------] 6 tests from AuditionTest (2081 ms total)
+
+[----------] 8 tests from AutoOffsetTest
+[ RUN      ] AutoOffsetTest.MeasuresIntegerDelaysBothDirections
+[       OK ] AutoOffsetTest.MeasuresIntegerDelaysBothDirections (49 ms)
+[ RUN      ] AutoOffsetTest.RecoversFractionalDelayAndRepeatsExactly
+[       OK ] AutoOffsetTest.RecoversFractionalDelayAndRepeatsExactly (29 ms)
+[ RUN      ] AutoOffsetTest.GainAndVoicingMismatchDoNotMoveTheEstimate
+[       OK ] AutoOffsetTest.GainAndVoicingMismatchDoNotMoveTheEstimate (33 ms)
+[ RUN      ] AutoOffsetTest.MeasuresInvertedChains
+[       OK ] AutoOffsetTest.MeasuresInvertedChains (25 ms)
+[ RUN      ] AutoOffsetTest.RejectsWhenTheLagIsBeyondTheKnobRange
+[       OK ] AutoOffsetTest.RejectsWhenTheLagIsBeyondTheKnobRange (30 ms)
+[ RUN      ] AutoOffsetTest.OutputMutesOnScheduleAndRampsBackAfterResume
+[       OK ] AutoOffsetTest.OutputMutesOnScheduleAndRampsBackAfterResume (12 ms)
+[ RUN      ] AutoOffsetTest.EndToEndMeasureThenAlignThroughStereoOffset
+[       OK ] AutoOffsetTest.EndToEndMeasureThenAlignThroughStereoOffset (20 ms)
+[ RUN      ] AutoOffsetTest.ProbeAlignsRealNamAndIrChains
+[       OK ] AutoOffsetTest.ProbeAlignsRealNamAndIrChains (177 ms)
+[----------] 8 tests from AutoOffsetTest (378 ms total)
+
+[----------] 13 tests from ChainBranchTest
+[ RUN      ] ChainBranchTest.RequiresStereoAndASlotOfAChain
+[       OK ] ChainBranchTest.RequiresStereoAndASlotOfAChain (19 ms)
+[ RUN      ] ChainBranchTest.BranchHereMovesTheStartOfThatChainIntoTheHead
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainBranchTest.BranchHereMovesTheStartOfThatChainIntoTheHead (71 ms)
+[ RUN      ] ChainBranchTest.FeedsBothChainsFromTheHead
+[       OK ] ChainBranchTest.FeedsBothChainsFromTheHead (795 ms)
+[ RUN      ] ChainBranchTest.BranchedIdenticalCabsStayDualMono
+[       OK ] ChainBranchTest.BranchedIdenticalCabsStayDualMono (1661 ms)
+[ RUN      ] ChainBranchTest.BranchedDualCabMatchesMonoChainMode
+[       OK ] ChainBranchTest.BranchedDualCabMatchesMonoChainMode (549 ms)
+[ RUN      ] ChainBranchTest.StereoIrDiffersBetweenMonoAndBranchedByDesign
+[       OK ] ChainBranchTest.StereoIrDiffersBetweenMonoAndBranchedByDesign (835 ms)
+[ RUN      ] ChainBranchTest.ASecondBranchIsRejectedUntilTheFirstIsRemoved
+[       OK ] ChainBranchTest.ASecondBranchIsRejectedUntilTheFirstIsRemoved (81 ms)
+[ RUN      ] ChainBranchTest.BlocksMoveAcrossTheBranchAndNoEditRemovesIt
+[       OK ] ChainBranchTest.BlocksMoveAcrossTheBranchAndNoEditRemovesIt (71 ms)
+[ RUN      ] ChainBranchTest.AnEmptiedHeadReturnsNothing
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainBranchTest.AnEmptiedHeadReturnsNothing (40 ms)
+[ RUN      ] ChainBranchTest.UndoAndRedoKeepBlocksLoadedAcrossLanes
+[       OK ] ChainBranchTest.UndoAndRedoKeepBlocksLoadedAcrossLanes (150 ms)
+[ RUN      ] ChainBranchTest.StaysThroughSwapChainsAndMonoMode
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainBranchTest.StaysThroughSwapChainsAndMonoMode (45 ms)
+[ RUN      ] ChainBranchTest.ChainsKeepTheBaselineBehindTheHead
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainBranchTest.ChainsKeepTheBaselineBehindTheHead (43 ms)
+[ RUN      ] ChainBranchTest.SurvivesStateSaveRestore
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainBranchTest.SurvivesStateSaveRestore (76 ms)
+[----------] 13 tests from ChainBranchTest (4442 ms total)
+
+[----------] 4 tests from BlockClipboardTest
+[ RUN      ] BlockClipboardTest.PasteFillsInsertSlotAndCarriesEverySetting
+[       OK ] BlockClipboardTest.PasteFillsInsertSlotAndCarriesEverySetting (163 ms)
+[ RUN      ] BlockClipboardTest.PasteSurvivesSourceDeletionAndChainReplacement
+[       OK ] BlockClipboardTest.PasteSurvivesSourceDeletionAndChainReplacement (510 ms)
+[ RUN      ] BlockClipboardTest.ClipboardIsASnapshotNotAReference
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] BlockClipboardTest.ClipboardIsASnapshotNotAReference (149 ms)
+[ RUN      ] BlockClipboardTest.RejectsEmptyClipboardBadSourcesAndMonoRightLane
+[       OK ] BlockClipboardTest.RejectsEmptyClipboardBadSourcesAndMonoRightLane (138 ms)
+[----------] 4 tests from BlockClipboardTest (961 ms total)
+
+[----------] 9 tests from ContentHashTest
+[ RUN      ] ContentHashTest.NamMatchesTheReferenceVectors
+[       OK ] ContentHashTest.NamMatchesTheReferenceVectors (2 ms)
+[ RUN      ] ContentHashTest.NamRejectsWhatIsNotAModel
+[       OK ] ContentHashTest.NamRejectsWhatIsNotAModel (3 ms)
+[ RUN      ] ContentHashTest.IrHashesTheDataChunkAsStored
+[       OK ] ContentHashTest.IrHashesTheDataChunkAsStored (0 ms)
+[ RUN      ] ContentHashTest.IrIgnoresEverythingAroundTheAudio
+[       OK ] ContentHashTest.IrIgnoresEverythingAroundTheAudio (0 ms)
+[ RUN      ] ContentHashTest.IrChangesWithTheAudio
+[       OK ] ContentHashTest.IrChangesWithTheAudio (0 ms)
+[ RUN      ] ContentHashTest.IrReadsAStreamedLengthAsTheRestOfTheFile
+[       OK ] ContentHashTest.IrReadsAStreamedLengthAsTheRestOfTheFile (0 ms)
+[ RUN      ] ContentHashTest.IrRejectsWhatIsNotAWholeWav
+[       OK ] ContentHashTest.IrRejectsWhatIsNotAWholeWav (0 ms)
+[ RUN      ] ContentHashTest.HashesTheTestAssets
+[       OK ] ContentHashTest.HashesTheTestAssets (14 ms)
+[ RUN      ] ContentHashTest.LocalLoadCarriesEachFilesHash
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ContentHashTest.LocalLoadCarriesEachFilesHash (113 ms)
+[----------] 9 tests from ContentHashTest (133 ms total)
+
+[----------] 8 tests from ChainOversamplerTest
+[ RUN      ] ChainOversamplerTest.Factor1IsBitExactPassthrough
+[       OK ] ChainOversamplerTest.Factor1IsBitExactPassthrough (0 ms)
+[ RUN      ] ChainOversamplerTest.ChainStageFrameCountContract
+[       OK ] ChainOversamplerTest.ChainStageFrameCountContract (4 ms)
+[ RUN      ] ChainOversamplerTest.PassbandTransparentWithTinyGroupDelay
+[       OK ] ChainOversamplerTest.PassbandTransparentWithTinyGroupDelay (15 ms)
+[ RUN      ] ChainOversamplerTest.HardClipperAliasingDropsWithFactor
+  clipper factor 1: folded harmonics vs fundamental = -20.4 dB
+  clipper factor 2: folded harmonics vs fundamental = -56.7 dB
+  clipper factor 4: folded harmonics vs fundamental = -120.0 dB
+  clipper factor 8: folded harmonics vs fundamental = -119.6 dB
+[       OK ] ChainOversamplerTest.HardClipperAliasingDropsWithFactor (15 ms)
+[ RUN      ] ChainOversamplerTest.PhaseInterleavedDilatedConvIsExact
+[       OK ] ChainOversamplerTest.PhaseInterleavedDilatedConvIsExact (0 ms)
+[ RUN      ] ChainOversamplerTest.IslandFactor1IsBitExact
+[       OK ] ChainOversamplerTest.IslandFactor1IsBitExact (0 ms)
+[ RUN      ] ChainOversamplerTest.IslandFrameCountsAndSignalPath
+[       OK ] ChainOversamplerTest.IslandFrameCountsAndSignalPath (12 ms)
+[ RUN      ] ChainOversamplerTest.IslandHandlesMonoBuffers
+[       OK ] ChainOversamplerTest.IslandHandlesMonoBuffers (0 ms)
+[----------] 8 tests from ChainOversamplerTest (49 ms total)
+
+[----------] 1 test from NamEngineLayoutTest
+[ RUN      ] NamEngineLayoutTest.RejectsMalformedVoiceLayouts
+[       OK ] NamEngineLayoutTest.RejectsMalformedVoiceLayouts (33 ms)
+[----------] 1 test from NamEngineLayoutTest (33 ms total)
+
+[----------] 1 test from NamEngineAliasingTest
+[ RUN      ] NamEngineAliasingTest.OversamplingReducesRealAmpAliasing
+  real amp: folded harmonics vs fundamental at factor 1: -20.3 dB, factor 8: -123.3 dB (103.1 dB reduction)
+[       OK ] NamEngineAliasingTest.OversamplingReducesRealAmpAliasing (126 ms)
+[----------] 1 test from NamEngineAliasingTest (126 ms total)
+
+[----------] 4 tests from IrConvolutionTest
+[ RUN      ] IrConvolutionTest.CabClassifiesShortReverbsClassifyLong
+[       OK ] IrConvolutionTest.CabClassifiesShortReverbsClassifyLong (89 ms)
+[ RUN      ] IrConvolutionTest.TrueStereoDecorrelatesMonoFanoutDoesNot
+[       OK ] IrConvolutionTest.TrueStereoDecorrelatesMonoFanoutDoesNot (93 ms)
+[ RUN      ] IrConvolutionTest.IslandedConvolutionInOversampledChainMatchesBaseRate
+[       OK ] IrConvolutionTest.IslandedConvolutionInOversampledChainMatchesBaseRate (196 ms)
+[ RUN      ] IrConvolutionTest.ChunkedCappedConvolverMatchesHostSizedConvolver
+[       OK ] IrConvolutionTest.ChunkedCappedConvolverMatchesHostSizedConvolver (553 ms)
+[----------] 4 tests from IrConvolutionTest (933 ms total)
+
+[----------] 17 tests from DualMonoTest
+[ RUN      ] DualMonoTest.EachChannelMatchesItsOwnMonoRun
+[       OK ] DualMonoTest.EachChannelMatchesItsOwnMonoRun (599 ms)
+[ RUN      ] DualMonoTest.MatchesDuplicatedStereoChains
+[       OK ] DualMonoTest.MatchesDuplicatedStereoChains (493 ms)
+[ RUN      ] DualMonoTest.StereoIrConvolvesLeftKernelPerChannel
+[       OK ] DualMonoTest.StereoIrConvolvesLeftKernelPerChannel (783 ms)
+[ RUN      ] DualMonoTest.InertWithStereoChains
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] DualMonoTest.InertWithStereoChains (358 ms)
+[ RUN      ] DualMonoTest.InertOnMonoRigFoldsLikeStereo
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] DualMonoTest.InertOnMonoRigFoldsLikeStereo (452 ms)
+[ RUN      ] DualMonoTest.InertOnMonoBus
+[       OK ] DualMonoTest.InertOnMonoBus (428 ms)
+[ RUN      ] DualMonoTest.SpreadStaysIdle
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] DualMonoTest.SpreadStaysIdle (744 ms)
+[ RUN      ] DualMonoTest.BalanceTiltsTheTwoVoices
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] DualMonoTest.BalanceTiltsTheTwoVoices (888 ms)
+[ RUN      ] DualMonoTest.AutoBalanceMeasuresTheTakes
+[       OK ] DualMonoTest.AutoBalanceMeasuresTheTakes (39 ms)
+[ RUN      ] DualMonoTest.MetersShowTheLouderTakeAndSeparateChannels
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] DualMonoTest.MetersShowTheLouderTakeAndSeparateChannels (446 ms)
+[ RUN      ] DualMonoTest.EngineVoicesFollowTheMode
+[       OK ] DualMonoTest.EngineVoicesFollowTheMode (620 ms)
+[ RUN      ] DualMonoTest.ModeChangeDuringLoadSettlesOnTheRightVoiceCount
+[       OK ] DualMonoTest.ModeChangeDuringLoadSettlesOnTheRightVoiceCount (138 ms)
+[ RUN      ] DualMonoTest.RestoreBuildsEnginesForTheRestoredMode
+[       OK ] DualMonoTest.RestoreBuildsEnginesForTheRestoredMode (131 ms)
+[ RUN      ] DualMonoTest.UndoAcrossStereoToggleRevoices
+[       OK ] DualMonoTest.UndoAcrossStereoToggleRevoices (537 ms)
+[ RUN      ] DualMonoTest.ModeStringsRoundTrip
+[       OK ] DualMonoTest.ModeStringsRoundTrip (0 ms)
+[ RUN      ] DualMonoTest.SurvivesStateSaveRestoreButNotPresets
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] DualMonoTest.SurvivesStateSaveRestoreButNotPresets (509 ms)
+[ RUN      ] DualMonoTest.BranchForcesLeftAndRefusesStereoFeeds
+[       OK ] DualMonoTest.BranchForcesLeftAndRefusesStereoFeeds (364 ms)
+[----------] 17 tests from DualMonoTest (7537 ms total)
+
+[----------] 3 tests from StereoFoldTest
+[ RUN      ] StereoFoldTest.IdenticalChannelsPassBitExact
+[       OK ] StereoFoldTest.IdenticalChannelsPassBitExact (369 ms)
+[ RUN      ] StereoFoldTest.OneSidedSourceSumsToHalf
+[       OK ] StereoFoldTest.OneSidedSourceSumsToHalf (689 ms)
+[ RUN      ] StereoFoldTest.NoFoldWithStereoChains
+[       OK ] StereoFoldTest.NoFoldWithStereoChains (551 ms)
+[----------] 3 tests from StereoFoldTest (1611 ms total)
+
+[----------] 4 tests from ChainDuplicateTest
+[ RUN      ] ChainDuplicateTest.PasteFillsInsertSlotAndCarriesEverySetting
+[       OK ] ChainDuplicateTest.PasteFillsInsertSlotAndCarriesEverySetting (169 ms)
+[ RUN      ] ChainDuplicateTest.SplicesBeforeToneBlockAndUndoesAsOneStep
+[       OK ] ChainDuplicateTest.SplicesBeforeToneBlockAndUndoesAsOneStep (164 ms)
+[ RUN      ] ChainDuplicateTest.CrossLaneWorksInStereoOnlyAndRejectsBadSources
+[       OK ] ChainDuplicateTest.CrossLaneWorksInStereoOnlyAndRejectsBadSources (155 ms)
+[ RUN      ] ChainDuplicateTest.CloneSoundsIdenticalToSource
+[       OK ] ChainDuplicateTest.CloneSoundsIdenticalToSource (404 ms)
+[----------] 4 tests from ChainDuplicateTest (893 ms total)
+
+[----------] 2 tests from EqChainRateTest
+[ RUN      ] EqChainRateTest.BellLandsOnItsFrequencyHoweverTheBlockArrived
+[       OK ] EqChainRateTest.BellLandsOnItsFrequencyHoweverTheBlockArrived (3889 ms)
+[ RUN      ] EqChainRateTest.AnalyzerPeaksAtTheToneFrequencyForMidSessionBlock
+[       OK ] EqChainRateTest.AnalyzerPeaksAtTheToneFrequencyForMidSessionBlock (593 ms)
+[----------] 2 tests from EqChainRateTest (4482 ms total)
+
+[----------] 2 tests from EqPostRoutingTest
+[ RUN      ] EqPostRoutingTest.DoesNotAffectDryPath
+[EqPostRoutingTest] max |diff| between EQ flat and EQ shaped at mix=0: 0.000008218 (-101.7 dB)
+[       OK ] EqPostRoutingTest.DoesNotAffectDryPath (716 ms)
+[ RUN      ] EqPostRoutingTest.AffectsWetPath
+[       OK ] EqPostRoutingTest.AffectsWetPath (708 ms)
+[----------] 2 tests from EqPostRoutingTest (1425 ms total)
+
+[----------] 1 test from FactoryPresetTest
+[ RUN      ] FactoryPresetTest.ShippedPresetsAreSlimAndLoadOffline
+[       OK ] FactoryPresetTest.ShippedPresetsAreSlimAndLoadOffline (1667 ms)
+[----------] 1 test from FactoryPresetTest (1667 ms total)
+
+[----------] 2 tests from GaplessPresetTest
+[ RUN      ] GaplessPresetTest.LiveSwitchMutesOnlyForTheSplice
+[       OK ] GaplessPresetTest.LiveSwitchMutesOnlyForTheSplice (1349 ms)
+[ RUN      ] GaplessPresetTest.NewerSwitchSupersedesOneStillBuilding
+[       OK ] GaplessPresetTest.NewerSwitchSupersedesOneStillBuilding (949 ms)
+[----------] 2 tests from GaplessPresetTest (2298 ms total)
+
+[----------] 5 tests from NoiseGateTest
+[ RUN      ] NoiseGateTest.DefaultParamsAreTheRetunedValues
+[       OK ] NoiseGateTest.DefaultParamsAreTheRetunedValues (0 ms)
+[ RUN      ] NoiseGateTest.ReleaseSetsTheTailTimeConstant
+[       OK ] NoiseGateTest.ReleaseSetsTheTailTimeConstant (5 ms)
+[ RUN      ] NoiseGateTest.HoldDelaysTheCloseByItsDuration
+[       OK ] NoiseGateTest.HoldDelaysTheCloseByItsDuration (1 ms)
+[ RUN      ] NoiseGateTest.RangeSetsTheClosedFloor
+[       OK ] NoiseGateTest.RangeSetsTheClosedFloor (0 ms)
+[ RUN      ] NoiseGateTest.ParamsApplyMidStream
+[       OK ] NoiseGateTest.ParamsApplyMidStream (1 ms)
+[----------] 5 tests from NoiseGateTest (10 ms total)
+
+[----------] 24 tests from ProcessorTest
+[ RUN      ] ProcessorTest.GateDeckDefaultsMatchTheDsp
+[       OK ] ProcessorTest.GateDeckDefaultsMatchTheDsp (28 ms)
+[ RUN      ] ProcessorTest.GateDeckSurvivesStateRoundTrip
+[       OK ] ProcessorTest.GateDeckSurvivesStateRoundTrip (58 ms)
+[ RUN      ] ProcessorTest.StateFromBeforeTheGateDeckLandsOnItsDefaults
+[       OK ] ProcessorTest.StateFromBeforeTheGateDeckLandsOnItsDefaults (48 ms)
+[ RUN      ] ProcessorTest.PresetsCarryTheGateDeck
+[       OK ] ProcessorTest.PresetsCarryTheGateDeck (22 ms)
+[ RUN      ] ProcessorTest.PitchDefaultsAreOffAndMatchTheDsp
+[       OK ] ProcessorTest.PitchDefaultsAreOffAndMatchTheDsp (19 ms)
+[ RUN      ] ProcessorTest.PitchOffIsBitExactAndZeroLatencyEvenWithAShiftDialled
+[       OK ] ProcessorTest.PitchOffIsBitExactAndZeroLatencyEvenWithAShiftDialled (78 ms)
+[ RUN      ] ProcessorTest.PitchPowerReportsWindowLatencyFromTheMessageThread
+[       OK ] ProcessorTest.PitchPowerReportsWindowLatencyFromTheMessageThread (238 ms)
+[ RUN      ] ProcessorTest.PitchShiftsThePluginOutput
+[       OK ] ProcessorTest.PitchShiftsThePluginOutput (132 ms)
+[ RUN      ] ProcessorTest.PitchSurvivesStateRoundTrip
+[       OK ] ProcessorTest.PitchSurvivesStateRoundTrip (47 ms)
+[ RUN      ] ProcessorTest.StateFromBeforePitchShiftLandsOnItsDefaults
+[       OK ] ProcessorTest.StateFromBeforePitchShiftLandsOnItsDefaults (44 ms)
+[ RUN      ] ProcessorTest.PitchStepRoundsTheShiftForTheEngine
+[       OK ] ProcessorTest.PitchStepRoundsTheShiftForTheEngine (208 ms)
+[ RUN      ] ProcessorTest.PresetsCarryPitchShift
+[       OK ] ProcessorTest.PresetsCarryPitchShift (25 ms)
+[ RUN      ] ProcessorTest.StateFromABetaBuildRestoresThePitchShiftAndItsMidiMap
+[       OK ] ProcessorTest.StateFromABetaBuildRestoresThePitchShiftAndItsMidiMap (45 ms)
+[ RUN      ] ProcessorTest.PresetFromABetaBuildLoadsThePitchShift
+[       OK ] ProcessorTest.PresetFromABetaBuildLoadsThePitchShift (35 ms)
+[ RUN      ] ProcessorTest.EmptyChainAt48kIsTransparentWithZeroLatency
+[       OK ] ProcessorTest.EmptyChainAt48kIsTransparentWithZeroLatency (24 ms)
+[ RUN      ] ProcessorTest.SpreadStaysIdleWithoutAStereoOutput
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ProcessorTest.SpreadStaysIdleWithoutAStereoOutput (42 ms)
+[ RUN      ] ProcessorTest.StereoChainsFoldToMonoWithoutAStereoOutput
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ProcessorTest.StereoChainsFoldToMonoWithoutAStereoOutput (46 ms)
+[ RUN      ] ProcessorTest.BoundaryReportedLatencyMatchesMeasuredDelay
+[Processor] releaseResources() called
+[Processor] Destructor called
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ProcessorTest.BoundaryReportedLatencyMatchesMeasuredDelay (102 ms)
+[ RUN      ] ProcessorTest.OversamplingTogglesWithoutPdcChange
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ProcessorTest.OversamplingTogglesWithoutPdcChange (70 ms)
+[ RUN      ] ProcessorTest.ParameterStateSurvivesSaveRestore
+[       OK ] ProcessorTest.ParameterStateSurvivesSaveRestore (45 ms)
+[ RUN      ] ProcessorTest.MachineDefaultParametersRoundTrip
+[Restore] Restoring state (4132 bytes, 5 left / 5 right blocks)
+[ChainEdit] Output muted for 5 ms
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ProcessorTest.MachineDefaultParametersRoundTrip (74 ms)
+[ RUN      ] ProcessorTest.RestoredNamsBeforePrepareMatchNamsLoadedAtFourTimes
+[       OK ] ProcessorTest.RestoredNamsBeforePrepareMatchNamsLoadedAtFourTimes (467 ms)
+[ RUN      ] ProcessorTest.IgnoresGarbageLegacyAndNewerSchemaState
+[Restore] State schema is newer than this build; ignoring
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ProcessorTest.IgnoresGarbageLegacyAndNewerSchemaState (38 ms)
+[ RUN      ] ProcessorTest.TailReportCoversDcBlockerWithEmptyChain
+[       OK ] ProcessorTest.TailReportCoversDcBlockerWithEmptyChain (20 ms)
+[----------] 24 tests from ProcessorTest (1970 ms total)
+
+[----------] 10 tests from HostProgramTest
+[ RUN      ] HostProgramTest.ProgramCountIsConstantAndAboveOne
+[       OK ] HostProgramTest.ProgramCountIsConstantAndAboveOne (21 ms)
+[ RUN      ] HostProgramTest.SetCurrentProgramLoadsPresetsInListOrder
+[       OK ] HostProgramTest.SetCurrentProgramLoadsPresetsInListOrder (24 ms)
+[ RUN      ] HostProgramTest.ReselectingActiveProgramDoesNotReload
+[       OK ] HostProgramTest.ReselectingActiveProgramDoesNotReload (34 ms)
+[ RUN      ] HostProgramTest.EmptySlotsAndOutOfRangeProgramsAreIgnored
+[       OK ] HostProgramTest.EmptySlotsAndOutOfRangeProgramsAreIgnored (21 ms)
+[ RUN      ] HostProgramTest.SetCurrentProgramDefersOffTheMessageThread
+[       OK ] HostProgramTest.SetCurrentProgramDefersOffTheMessageThread (43 ms)
+[ RUN      ] HostProgramTest.CurrentProgramTracksListOrderAndReset
+[       OK ] HostProgramTest.CurrentProgramTracksListOrderAndReset (27 ms)
+[ RUN      ] HostProgramTest.ProgramNamesFollowTheListAndItsRenames
+[       OK ] HostProgramTest.ProgramNamesFollowTheListAndItsRenames (21 ms)
+[ RUN      ] HostProgramTest.RawMidiProgramChangeMatchesHostProgramIndexing
+[       OK ] HostProgramTest.RawMidiProgramChangeMatchesHostProgramIndexing (44 ms)
+[ RUN      ] HostProgramTest.PresetChangesRaiseProgramChangedForHosts
+[       OK ] HostProgramTest.PresetChangesRaiseProgramChangedForHosts (28 ms)
+[ RUN      ] HostProgramTest.StateRestoreTellsEveryHostButAnAudioUnitOne
+[       OK ] HostProgramTest.StateRestoreTellsEveryHostButAnAudioUnitOne (57 ms)
+[----------] 10 tests from HostProgramTest (326 ms total)
+
+[----------] 6 tests from IrBlockSizeTest
+[ RUN      ] IrBlockSizeTest.ConvolverBlockSizeIsHostBlockCappedAtMax
+[       OK ] IrBlockSizeTest.ConvolverBlockSizeIsHostBlockCappedAtMax (0 ms)
+[ RUN      ] IrBlockSizeTest.IrCpuDoesNotScaleWithPromisedMaxBlockSize
+[       OK ] IrBlockSizeTest.IrCpuDoesNotScaleWithPromisedMaxBlockSize (2020 ms)
+[ RUN      ] IrBlockSizeTest.IrSoundIsIndependentOfPromisedAndDeliveredBlockSize
+[Processor] releaseResources() called
+[Processor] Destructor called
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] IrBlockSizeTest.IrSoundIsIndependentOfPromisedAndDeliveredBlockSize (1682 ms)
+[ RUN      ] IrBlockSizeTest.ReverbIrTailDoesNotSpikeOneCallback
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] IrBlockSizeTest.ReverbIrTailDoesNotSpikeOneCallback (5429 ms)
+[ RUN      ] IrBlockSizeTest.ReverbRenderEqualsOneJuceConvolution
+[       OK ] IrBlockSizeTest.ReverbRenderEqualsOneJuceConvolution (399 ms)
+[ RUN      ] IrBlockSizeTest.ReverbTailSurvivesASplitDeviceBuffer
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] IrBlockSizeTest.ReverbTailSurvivesASplitDeviceBuffer (2385 ms)
+[----------] 6 tests from IrBlockSizeTest (11918 ms total)
+
+[----------] 2 tests from IrClassificationTest
+[ RUN      ] IrClassificationTest.GearDecidesWhereUnambiguousLengthOtherwise
+[       OK ] IrClassificationTest.GearDecidesWhereUnambiguousLengthOtherwise (353 ms)
+[ RUN      ] IrClassificationTest.GearTagChangesOnlyThePadOnRestore
+[       OK ] IrClassificationTest.GearTagChangesOnlyThePadOnRestore (156 ms)
+[----------] 2 tests from IrClassificationTest (510 ms total)
+
+[----------] 16 tests from IrStereoTest
+[ RUN      ] IrStereoTest.StereoFileOnMonoChainRunsStereo
+[       OK ] IrStereoTest.StereoFileOnMonoChainRunsStereo (252 ms)
+[ RUN      ] IrStereoTest.NamBeforeKeepsStereo
+[       OK ] IrStereoTest.NamBeforeKeepsStereo (294 ms)
+[ RUN      ] IrStereoTest.NamAfterMakesItMono
+[       OK ] IrStereoTest.NamAfterMakesItMono (264 ms)
+[ RUN      ] IrStereoTest.BypassedNamAfterKeepsStereo
+[       OK ] IrStereoTest.BypassedNamAfterKeepsStereo (263 ms)
+[ RUN      ] IrStereoTest.MonoFileIsMono
+[       OK ] IrStereoTest.MonoFileIsMono (164 ms)
+[ RUN      ] IrStereoTest.DualMonoMakesItMono
+[       OK ] IrStereoTest.DualMonoMakesItMono (254 ms)
+[ RUN      ] IrStereoTest.StereoChainsMakeItMono
+[       OK ] IrStereoTest.StereoChainsMakeItMono (304 ms)
+[ RUN      ] IrStereoTest.MonoOutputMakesItMono
+[       OK ] IrStereoTest.MonoOutputMakesItMono (238 ms)
+[ RUN      ] IrStereoTest.BypassedStereoIrIsNotActive
+[       OK ] IrStereoTest.BypassedStereoIrIsNotActive (267 ms)
+[ RUN      ] IrStereoTest.BlockMeterKeepsTheTwoSidesApart
+[       OK ] IrStereoTest.BlockMeterKeepsTheTwoSidesApart (510 ms)
+[ RUN      ] IrStereoTest.ToggleSwitchesTheAudioAndTheReport
+[       OK ] IrStereoTest.ToggleSwitchesTheAudioAndTheReport (748 ms)
+[ RUN      ] IrStereoTest.MonoReasonOutranksTheChoice
+[       OK ] IrStereoTest.MonoReasonOutranksTheChoice (247 ms)
+[ RUN      ] IrStereoTest.RejectsOtherBlocksAndSkipsNoOps
+[       OK ] IrStereoTest.RejectsOtherBlocksAndSkipsNoOps (242 ms)
+[ RUN      ] IrStereoTest.ChoiceIsOneUndoStep
+[       OK ] IrStereoTest.ChoiceIsOneUndoStep (247 ms)
+[ RUN      ] IrStereoTest.ChoiceSurvivesSaveAndRestore
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] IrStereoTest.ChoiceSurvivesSaveAndRestore (499 ms)
+[ RUN      ] IrStereoTest.DuplicateCarriesTheChoice
+[       OK ] IrStereoTest.DuplicateCarriesTheChoice (383 ms)
+[----------] 16 tests from IrStereoTest (5184 ms total)
+
+[----------] 3 tests from IrTempFileTest
+[ RUN      ] IrTempFileTest.SuccessfulIrLoadsLeaveNoTempFiles
+[       OK ] IrTempFileTest.SuccessfulIrLoadsLeaveNoTempFiles (248 ms)
+[ RUN      ] IrTempFileTest.FailedIrLoadLeavesNoTempFile
+[ChainEdit] Output muted for 97 ms (waited on model loads)
+[       OK ] IrTempFileTest.FailedIrLoadLeavesNoTempFile (119 ms)
+[ RUN      ] IrTempFileTest.SweepRemovesOnlyStaleIrTempFiles
+[       OK ] IrTempFileTest.SweepRemovesOnlyStaleIrTempFiles (4 ms)
+[----------] 3 tests from IrTempFileTest (372 ms total)
+
+[----------] 17 tests from LocalLoadTest
+[ RUN      ] LocalLoadTest.A2NamFileLoadsAsLocalBlock
+[       OK ] LocalLoadTest.A2NamFileLoadsAsLocalBlock (64 ms)
+[ RUN      ] LocalLoadTest.FolderLoadsAsOneTonePerFileModelsSurviveSwitch
+[ModelLoader] Preparing NAM model: a2-amp-cab-test.nam (295001 bytes)
+[ModelLoader] NAM model prepared, model sample rate: 48000
+[       OK ] LocalLoadTest.FolderLoadsAsOneTonePerFileModelsSurviveSwitch (64 ms)
+[ RUN      ] LocalLoadTest.DropOnExistingToneBlockSwapsInPlace
+[Background] Tone load dropped, block not found: 82d625ea4bab4783b17b8bdd7331f0b5
+[       OK ] LocalLoadTest.DropOnExistingToneBlockSwapsInPlace (53 ms)
+[ RUN      ] LocalLoadTest.IrMixDefaultsFollowKernelLength
+[       OK ] LocalLoadTest.IrMixDefaultsFollowKernelLength (149 ms)
+[ RUN      ] LocalLoadTest.GearIsInferredFromNamMetadataAndIrLength
+[       OK ] LocalLoadTest.GearIsInferredFromNamMetadataAndIrLength (412 ms)
+[ RUN      ] LocalLoadTest.RejectsBadFilesAndSkipsThemInFolders
+[       OK ] LocalLoadTest.RejectsBadFilesAndSkipsThemInFolders (51 ms)
+[ RUN      ] LocalLoadTest.PathLoadsSingleFileAndSwapsInPlace
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] LocalLoadTest.PathLoadsSingleFileAndSwapsInPlace (61 ms)
+[ RUN      ] LocalLoadTest.FolderArtworkIsStashedAsSmallJpegAndReopensFromPreset
+[       OK ] LocalLoadTest.FolderArtworkIsStashedAsSmallJpegAndReopensFromPreset (444 ms)
+[ RUN      ] LocalLoadTest.OnlyArtworkAnImportWritesIsAccepted
+[       OK ] LocalLoadTest.OnlyArtworkAnImportWritesIsAccepted (18 ms)
+[ RUN      ] LocalLoadTest.MissingNestedOrBrokenFolderArtworkLeavesTheModelAvailableForMatching
+[       OK ] LocalLoadTest.MissingNestedOrBrokenFolderArtworkLeavesTheModelAvailableForMatching (58 ms)
+[ RUN      ] LocalLoadTest.PathLoadsFolderMajorityExtensionInNaturalOrder
+[       OK ] LocalLoadTest.PathLoadsFolderMajorityExtensionInNaturalOrder (60 ms)
+[ RUN      ] LocalLoadTest.PathRejectsBadInputs
+[       OK ] LocalLoadTest.PathRejectsBadInputs (20 ms)
+[ RUN      ] LocalLoadTest.StashUrlResolvesUnderTheCurrentRoot
+[       OK ] LocalLoadTest.StashUrlResolvesUnderTheCurrentRoot (0 ms)
+[ RUN      ] LocalLoadTest.UrlFileNameIsPercentDecoded
+[       OK ] LocalLoadTest.UrlFileNameIsPercentDecoded (0 ms)
+[ RUN      ] LocalLoadTest.UrlsLoadMultiSelectInNaturalOrderSkippingBadFiles
+[       OK ] LocalLoadTest.UrlsLoadMultiSelectInNaturalOrderSkippingBadFiles (55 ms)
+[ RUN      ] LocalLoadTest.UrlsSingleFileTitlesFromNameAndRejectBadInputs
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] LocalLoadTest.UrlsSingleFileTitlesFromNameAndRejectBadInputs (67 ms)
+[ RUN      ] LocalLoadTest.EnsureWritableDirCreatesHealsAndPreservesEvidence
+[AppData] Moved unusable /var/folders/s6/th62mr8j2vb7tkty73h3ry280000gn/T/DspTests/t3k-ensure-04fbe34962f04e9e992c91e5abfb9c05/squat aside to squat.unwritable
+[AppData] Restored write permission on /var/folders/s6/th62mr8j2vb7tkty73h3ry280000gn/T/DspTests/t3k-ensure-04fbe34962f04e9e992c91e5abfb9c05/locked
+[       OK ] LocalLoadTest.EnsureWritableDirCreatesHealsAndPreservesEvidence (3 ms)
+[----------] 17 tests from LocalLoadTest (1587 ms total)
+
+[----------] 7 tests from ModelUrlAuthTest
+[ RUN      ] ModelUrlAuthTest.ApiDownloadUrlGetsTheToken
+[       OK ] ModelUrlAuthTest.ApiDownloadUrlGetsTheToken (0 ms)
+[ RUN      ] ModelUrlAuthTest.BareDomainOfAWwwOriginGetsTheToken
+[       OK ] ModelUrlAuthTest.BareDomainOfAWwwOriginGetsTheToken (0 ms)
+[ RUN      ] ModelUrlAuthTest.OtherHostsGetNothing
+[       OK ] ModelUrlAuthTest.OtherHostsGetNothing (0 ms)
+[ RUN      ] ModelUrlAuthTest.UserinfoAndPortTricksGetNothing
+[       OK ] ModelUrlAuthTest.UserinfoAndPortTricksGetNothing (0 ms)
+[ RUN      ] ModelUrlAuthTest.PlainHttpGetsNothing
+[       OK ] ModelUrlAuthTest.PlainHttpGetsNothing (0 ms)
+[ RUN      ] ModelUrlAuthTest.NoTokenOrNoOriginSendsNothing
+[       OK ] ModelUrlAuthTest.NoTokenOrNoOriginSendsNothing (0 ms)
+[ RUN      ] ModelUrlAuthTest.LocalDevOriginMatchesItself
+[       OK ] ModelUrlAuthTest.LocalDevOriginMatchesItself (0 ms)
+[----------] 7 tests from ModelUrlAuthTest (0 ms total)
+
+[----------] 13 tests from MergeMixerTest
+[ RUN      ] MergeMixerTest.IdenticalLanesMergeBitExactly
+[       OK ] MergeMixerTest.IdenticalLanesMergeBitExactly (0 ms)
+[ RUN      ] MergeMixerTest.SumsAtHalfGainPerLane
+[       OK ] MergeMixerTest.SumsAtHalfGainPerLane (0 ms)
+[ RUN      ] MergeMixerTest.BalanceTrimsTheLanesInOpposition
+[       OK ] MergeMixerTest.BalanceTrimsTheLanesInOpposition (0 ms)
+[ RUN      ] MergeMixerTest.SoloMutesTheOtherLane
+[       OK ] MergeMixerTest.SoloMutesTheOtherLane (0 ms)
+[ RUN      ] MergeMixerTest.PolarityFlipNullsIdenticalLanes
+[       OK ] MergeMixerTest.PolarityFlipNullsIdenticalLanes (0 ms)
+[ RUN      ] MergeMixerTest.GainMovesGlideInsteadOfStepping
+[       OK ] MergeMixerTest.GainMovesGlideInsteadOfStepping (0 ms)
+[ RUN      ] MergeMixerTest.SnapToLandsWithoutARamp
+[       OK ] MergeMixerTest.SnapToLandsWithoutARamp (0 ms)
+[ RUN      ] MergeMixerTest.AlignDelaysTheChosenLaneBeforeTheSum
+[       OK ] MergeMixerTest.AlignDelaysTheChosenLaneBeforeTheSum (24 ms)
+[ RUN      ] MergeMixerTest.AlignOffLeavesTheKnobInert
+[       OK ] MergeMixerTest.AlignOffLeavesTheKnobInert (0 ms)
+[ RUN      ] MergeMixerTest.StereoBusKeepsTheChainsOnTheirSidesAtTheDefaultPans
+[       OK ] MergeMixerTest.StereoBusKeepsTheChainsOnTheirSidesAtTheDefaultPans (0 ms)
+[ RUN      ] MergeMixerTest.StereoBusPansWithTheImageStageLaw
+[       OK ] MergeMixerTest.StereoBusPansWithTheImageStageLaw (0 ms)
+[ RUN      ] MergeMixerTest.StereoBusSoloAndPolarityActPerChain
+[       OK ] MergeMixerTest.StereoBusSoloAndPolarityActPerChain (0 ms)
+[ RUN      ] MergeMixerTest.BusWidthChangeGlides
+[       OK ] MergeMixerTest.BusWidthChangeGlides (0 ms)
+[----------] 13 tests from MergeMixerTest (25 ms total)
+
+[----------] 24 tests from ChainMergeTest
+[ RUN      ] ChainMergeTest.RequiresStereoAndASlotOfAChain
+[       OK ] ChainMergeTest.RequiresStereoAndASlotOfAChain (20 ms)
+[ RUN      ] ChainMergeTest.MergeHereMovesTheRestOfThatChainIntoTheTail
+[ChainEdit] Output muted for 90 ms (waited on model loads)
+[ChainEdit] Output muted for 90 ms (waited on model loads)
+[       OK ] ChainMergeTest.MergeHereMovesTheRestOfThatChainIntoTheTail (233 ms)
+[ RUN      ] ChainMergeTest.ASecondMergeIsRejectedUntilTheFirstIsRemoved
+[       OK ] ChainMergeTest.ASecondMergeIsRejectedUntilTheFirstIsRemoved (77 ms)
+[ RUN      ] ChainMergeTest.BlocksAndEmptySlotsMoveAcrossTheMerge
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ChainMergeTest.BlocksAndEmptySlotsMoveAcrossTheMerge (82 ms)
+[ RUN      ] ChainMergeTest.BranchAndMergeAreIndependent
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainMergeTest.BranchAndMergeAreIndependent (40 ms)
+[ RUN      ] ChainMergeTest.StaysThroughSwapChainsAndMonoMode
+[       OK ] ChainMergeTest.StaysThroughSwapChainsAndMonoMode (66 ms)
+[ RUN      ] ChainMergeTest.SurvivesStateRoundTrip
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainMergeTest.SurvivesStateRoundTrip (75 ms)
+[ RUN      ] ChainMergeTest.BlocksMoveBetweenTheLiveLanesInMonoMode
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainMergeTest.BlocksMoveBetweenTheLiveLanesInMonoMode (38 ms)
+[ RUN      ] ChainMergeTest.StompPositionsCountTheSharedLanes
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainMergeTest.StompPositionsCountTheSharedLanes (38 ms)
+[ RUN      ] ChainMergeTest.ATailWithoutAMergeReturnsToAChain
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[ModelLoader] IR prepared: 1 ch, 0.11 s (short, norm -7.5 dB)
+[       OK ] ChainMergeTest.ATailWithoutAMergeReturnsToAChain (38 ms)
+[ RUN      ] ChainMergeTest.BranchMergedStraightBackIsTheMonoChain
+[       OK ] ChainMergeTest.BranchMergedStraightBackIsTheMonoChain (1394 ms)
+[ RUN      ] ChainMergeTest.BranchedDualCabMergedMatchesMonoAmpCab
+[       OK ] ChainMergeTest.BranchedDualCabMergedMatchesMonoAmpCab (1538 ms)
+[ RUN      ] ChainMergeTest.SharedTailProcessesEachChainOnItsSide
+[       OK ] ChainMergeTest.SharedTailProcessesEachChainOnItsSide (490 ms)
+[ RUN      ] ChainMergeTest.PansPlaceTheChainsOnTheBus
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ChainMergeTest.PansPlaceTheChainsOnTheBus (321 ms)
+[ RUN      ] ChainMergeTest.NamInTheTailHearsHalfTheSumOfBothLanes
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ChainMergeTest.NamInTheTailHearsHalfTheSumOfBothLanes (322 ms)
+[ RUN      ] ChainMergeTest.StereoIrInTheTailImagesLikeMonoMode
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ChainMergeTest.StereoIrInTheTailImagesLikeMonoMode (503 ms)
+[ RUN      ] ChainMergeTest.BalanceSoloAndPolarityActAtTheMerge
+[       OK ] ChainMergeTest.BalanceSoloAndPolarityActAtTheMerge (677 ms)
+[ RUN      ] ChainMergeTest.AlignDelaysOneLaneBeforeTheMixAndIgnoresTheDeck
+[       OK ] ChainMergeTest.AlignDelaysOneLaneBeforeTheMixAndIgnoresTheDeck (517 ms)
+[ RUN      ] ChainMergeTest.BothChainsNamsHandOffWhenTheTailHoldsANam
+[       OK ] ChainMergeTest.BothChainsNamsHandOffWhenTheTailHoldsANam (151 ms)
+[ RUN      ] ChainMergeTest.MultiCoreSchedulingIsBitExact
+[       OK ] ChainMergeTest.MultiCoreSchedulingIsBitExact (628 ms)
+[ RUN      ] ChainMergeTest.SetAndClearUnderSignalNeverClick
+[       OK ] ChainMergeTest.SetAndClearUnderSignalNeverClick (1387 ms)
+[ RUN      ] ChainMergeTest.AutoAlignMeasuresTheLanesAndKeepsTheProbeOutOfTheTail
+[Processor] releaseResources() called
+[Processor] Destructor called
+[Processor] releaseResources() called
+[Processor] Destructor called
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] ChainMergeTest.AutoAlignMeasuresTheLanesAndKeepsTheProbeOutOfTheTail (992 ms)
+[ RUN      ] ChainMergeTest.AutoBalanceListensAtTheMergePoint
+[       OK ] ChainMergeTest.AutoBalanceListensAtTheMergePoint (411 ms)
+[ RUN      ] ChainMergeTest.ShippedMergedPresetRestoresBranchedAndMerged
+[       OK ] ChainMergeTest.ShippedMergedPresetRestoresBranchedAndMerged (188 ms)
+[----------] 24 tests from ChainMergeTest (10236 ms total)
+
+[----------] 11 tests from MidiMapperTest
+[ RUN      ] MidiMapperTest.LearnCapturesCcAndRoundTripsThroughState
+[       OK ] MidiMapperTest.LearnCapturesCcAndRoundTripsThroughState (67 ms)
+[ RUN      ] MidiMapperTest.SetCcMappingAssignsWithoutLearn
+[       OK ] MidiMapperTest.SetCcMappingAssignsWithoutLearn (23 ms)
+[ RUN      ] MidiMapperTest.SetCcMappingValidatesAndSupersedesLearn
+[       OK ] MidiMapperTest.SetCcMappingValidatesAndSupersedesLearn (69 ms)
+[ RUN      ] MidiMapperTest.LowValueOnlyCcFiresEveryPress
+[       OK ] MidiMapperTest.LowValueOnlyCcFiresEveryPress (66 ms)
+[ RUN      ] MidiMapperTest.MomentaryCcFiresOncePerStomp
+[       OK ] MidiMapperTest.MomentaryCcFiresOncePerStomp (75 ms)
+[ RUN      ] MidiMapperTest.NoteOnAlwaysToggles
+[       OK ] MidiMapperTest.NoteOnAlwaysToggles (75 ms)
+[ RUN      ] MidiMapperTest.CcOnContinuousParameterIsAbsolute
+[       OK ] MidiMapperTest.CcOnContinuousParameterIsAbsolute (74 ms)
+[ RUN      ] MidiMapperTest.BlockPowerTargetsRouteToTheirLane
+[       OK ] MidiMapperTest.BlockPowerTargetsRouteToTheirLane (144 ms)
+[ RUN      ] MidiMapperTest.PresetStepTargetsDeliverCoalescedDeltas
+[       OK ] MidiMapperTest.PresetStepTargetsDeliverCoalescedDeltas (191 ms)
+[ RUN      ] MidiMapperTest.TunerTargetTogglesOncePerStomp
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] MidiMapperTest.TunerTargetTogglesOncePerStomp (147 ms)
+[ RUN      ] MidiMapperTest.ProgramChangeDeliversProgramNumber
+[       OK ] MidiMapperTest.ProgramChangeDeliversProgramNumber (51 ms)
+[----------] 11 tests from MidiMapperTest (988 ms total)
+
+[----------] 8 tests from MultiCoreTest
+[ RUN      ] MultiCoreTest.IndependentLanesParallelMatchesSerialBitExact
+[       OK ] MultiCoreTest.IndependentLanesParallelMatchesSerialBitExact (1190 ms)
+[ RUN      ] MultiCoreTest.BranchedParallelMatchesSerialBitExact
+[       OK ] MultiCoreTest.BranchedParallelMatchesSerialBitExact (1614 ms)
+[ RUN      ] MultiCoreTest.MonoPhaseParallelMatchesSerialBitExact
+[       OK ] MultiCoreTest.MonoPhaseParallelMatchesSerialBitExact (1134 ms)
+[ RUN      ] MultiCoreTest.DualMonoParallelMatchesSerialBitExact
+[       OK ] MultiCoreTest.DualMonoParallelMatchesSerialBitExact (1567 ms)
+[ RUN      ] MultiCoreTest.MidStreamTogglesStayBitExact
+[       OK ] MultiCoreTest.MidStreamTogglesStayBitExact (472 ms)
+[ RUN      ] MultiCoreTest.ReportsParallelSpeedup
+  two NAM lanes, 0.64 s audio: serial 7.2 ms, parallel 6.8 ms (1.06x)
+[       OK ] MultiCoreTest.ReportsParallelSpeedup (285 ms)
+[ RUN      ] MultiCoreTest.ReportsOversampledSpeedup
+  mono NAM at 8x, 0.64 s audio: serial 22.4 ms, parallel 13.7 ms (1.64x)
+[       OK ] MultiCoreTest.ReportsOversampledSpeedup (349 ms)
+[ RUN      ] MultiCoreTest.WorkerSurvivesHostLifecycle
+[       OK ] MultiCoreTest.WorkerSurvivesHostLifecycle (261 ms)
+[----------] 8 tests from MultiCoreTest (6876 ms total)
+
+[----------] 2 tests from NamBlockSizeTest
+[ RUN      ] NamBlockSizeTest.NamCpuDoesNotScaleWithPromisedMaxBlockSize
+[       OK ] NamBlockSizeTest.NamCpuDoesNotScaleWithPromisedMaxBlockSize (851 ms)
+[ RUN      ] NamBlockSizeTest.NamSoundIsIndependentOfPromisedAndDeliveredBlockSize
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] NamBlockSizeTest.NamSoundIsIndependentOfPromisedAndDeliveredBlockSize (742 ms)
+[----------] 2 tests from NamBlockSizeTest (1593 ms total)
+
+[----------] 3 tests from NamNormalizeTest
+[ RUN      ] NamNormalizeTest.GainFollowsTarget
+[       OK ] NamNormalizeTest.GainFollowsTarget (189 ms)
+[ RUN      ] NamNormalizeTest.GainIsNotLimited
+[       OK ] NamNormalizeTest.GainIsNotLimited (564 ms)
+[ RUN      ] NamNormalizeTest.JunkLoudnessLeavesTheLevelAlone
+[       OK ] NamNormalizeTest.JunkLoudnessLeavesTheLevelAlone (591 ms)
+[----------] 3 tests from NamNormalizeTest (1345 ms total)
+
+[----------] 2 tests from NamA2EngineTest
+[ RUN      ] NamA2EngineTest.TheEngineIsRegisteredWithCore
+[       OK ] NamA2EngineTest.TheEngineIsRegisteredWithCore (0 ms)
+[ RUN      ] NamA2EngineTest.A2ModelsMatchTheGenericWaveNet
+[       OK ] NamA2EngineTest.A2ModelsMatchTheGenericWaveNet (2252 ms)
+[----------] 2 tests from NamA2EngineTest (2252 ms total)
+
+[----------] 4 tests from OutGainTest
+[ RUN      ] OutGainTest.OutGainAffectsFullSignal
+[OutGainTest] measured drop at mix=0.5, outputGain -24dB: 24.00 dB
+[       OK ] OutGainTest.OutGainAffectsFullSignal (695 ms)
+[ RUN      ] OutGainTest.OutGainMatchesPostMixFormulaNotWetOnlyFormula
+[OutGainTest] actual vs post-mix formula: max|diff|=0.000006068; vs wet-only formula: max|diff|=0.120455101
+[       OK ] OutGainTest.OutGainMatchesPostMixFormulaNotWetOnlyFormula (1089 ms)
+[ RUN      ] OutGainTest.CabPadStaysOffTheDryPath
+[OutGainTest] enabled cab block @ mix=0 vs disabled block: -0.00 dB
+[       OK ] OutGainTest.CabPadStaysOffTheDryPath (712 ms)
+[ RUN      ] OutGainTest.BypassFadeWithReducedGainNeverSteps
+[OutGainTest] max window-to-window envelope step across power-off: 6.61 dB
+[       OK ] OutGainTest.BypassFadeWithReducedGainNeverSteps (350 ms)
+[----------] 4 tests from OutGainTest (2849 ms total)
+
+[----------] 2 tests from PadlessWavTest
+[ RUN      ] PadlessWavTest.PadlessIrMatchesWellFormedTwinThroughChain
+[       OK ] PadlessWavTest.PadlessIrMatchesWellFormedTwinThroughChain (179 ms)
+[ RUN      ] PadlessWavTest.PadlessWavSurvivesDropValidationAndLoads
+[       OK ] PadlessWavTest.PadlessWavSurvivesDropValidationAndLoads (57 ms)
+[----------] 2 tests from PadlessWavTest (236 ms total)
+
+[----------] 20 tests from PitchShiftTest
+[ RUN      ] PitchShiftTest.LatencyFigureMatchesTheEngineAtAnyRate
+[       OK ] PitchShiftTest.LatencyFigureMatchesTheEngineAtAnyRate (0 ms)
+[ RUN      ] PitchShiftTest.UnityRatioIsAPureDelayAtTheFloor
+[       OK ] PitchShiftTest.UnityRatioIsAPureDelayAtTheFloor (23 ms)
+[ RUN      ] PitchShiftTest.OctavesUpAndDownLandOnTheFrequency
+[       OK ] PitchShiftTest.OctavesUpAndDownLandOnTheFrequency (227 ms)
+[ RUN      ] PitchShiftTest.FractionalShiftsAreContinuous
+[       OK ] PitchShiftTest.FractionalShiftsAreContinuous (6 ms)
+[ RUN      ] PitchShiftTest.ShiftedToneKeepsUnityGainAtEveryWindow
+[       OK ] PitchShiftTest.ShiftedToneKeepsUnityGainAtEveryWindow (27 ms)
+[ RUN      ] PitchShiftTest.SpliceBetweenUncorrelatedTapsHoldsTheLevel
+[       OK ] PitchShiftTest.SpliceBetweenUncorrelatedTapsHoldsTheLevel (8 ms)
+[ RUN      ] PitchShiftTest.TonalityLimitPassesTheHighsUnshifted
+[       OK ] PitchShiftTest.TonalityLimitPassesTheHighsUnshifted (33 ms)
+[ RUN      ] PitchShiftTest.MixBlendsTheDryBackIn
+[       OK ] PitchShiftTest.MixBlendsTheDryBackIn (21 ms)
+[ RUN      ] PitchShiftTest.MixStaysInPhaseWithTheTonalityBand
+[       OK ] PitchShiftTest.MixStaysInPhaseWithTheTonalityBand (36 ms)
+[ RUN      ] PitchShiftTest.PickAttackReSyncsTheTapToTheFloor
+[       OK ] PitchShiftTest.PickAttackReSyncsTheTapToTheFloor (15 ms)
+[ RUN      ] PitchShiftTest.StereoChannelsShareOneTap
+[       OK ] PitchShiftTest.StereoChannelsShareOneTap (5 ms)
+[ RUN      ] PitchShiftTest.MonoBufferAgainstTheStereoEngineIsSafe
+[       OK ] PitchShiftTest.MonoBufferAgainstTheStereoEngineIsSafe (1 ms)
+[ RUN      ] PitchShiftTest.SurvivesRateBlockAndWindowChanges
+[       OK ] PitchShiftTest.SurvivesRateBlockAndWindowChanges (7 ms)
+[ RUN      ] PitchShiftTest.ExtremeShiftsStayBounded
+[       OK ] PitchShiftTest.ExtremeShiftsStayBounded (9 ms)
+[ RUN      ] PitchShiftTest.SmoothSweepNeverBreaksTheTone
+[       OK ] PitchShiftTest.SmoothSweepNeverBreaksTheTone (15 ms)
+[ RUN      ] PitchShiftTest.WindowChangeKeepsTheShift
+[       OK ] PitchShiftTest.WindowChangeKeepsTheShift (15 ms)
+[ RUN      ] PitchShiftTest.WindowChangeIsSeamless
+[       OK ] PitchShiftTest.WindowChangeIsSeamless (6 ms)
+[ RUN      ] PitchShiftTest.PowerBlendsInsteadOfStepping
+[       OK ] PitchShiftTest.PowerBlendsInsteadOfStepping (5 ms)
+[ RUN      ] PitchShiftTest.TonalityBlendsInsteadOfStepping
+[       OK ] PitchShiftTest.TonalityBlendsInsteadOfStepping (6 ms)
+[ RUN      ] PitchShiftTest.UpshiftOnTheSmallestBufferStaysOnPitch
+[       OK ] PitchShiftTest.UpshiftOnTheSmallestBufferStaysOnPitch (44 ms)
+[----------] 20 tests from PitchShiftTest (520 ms total)
+
+[----------] 2 tests from LegacyParamIdsTest
+[ RUN      ] LegacyParamIdsTest.RenamesTheBetaIdsAndKeepsEverythingElse
+[       OK ] LegacyParamIdsTest.RenamesTheBetaIdsAndKeepsEverythingElse (0 ms)
+[ RUN      ] LegacyParamIdsTest.ALegacyEntryReplacesAStaleCurrentOne
+[       OK ] LegacyParamIdsTest.ALegacyEntryReplacesAStaleCurrentOne (0 ms)
+[----------] 2 tests from LegacyParamIdsTest (0 ms total)
+
+[----------] 18 tests from PresetManagerTest
+[ RUN      ] PresetManagerTest.SaveLoadRoundTripAndSameNameOverwrites
+[       OK ] PresetManagerTest.SaveLoadRoundTripAndSameNameOverwrites (2 ms)
+[ RUN      ] PresetManagerTest.RenameAndRemoveApplyToUserPresetsOnly
+[Presets] Renamed file Old Name.t3kpreset -> New Name.t3kpreset
+[       OK ] PresetManagerTest.RenameAndRemoveApplyToUserPresetsOnly (1 ms)
+[ RUN      ] PresetManagerTest.SystemFactoryPresetsListedAndLocalOverrideWins
+[       OK ] PresetManagerTest.SystemFactoryPresetsListedAndLocalOverrideWins (1 ms)
+[ RUN      ] PresetManagerTest.UserSectionListsBeforeFactory
+[       OK ] PresetManagerTest.UserSectionListsBeforeFactory (2 ms)
+[ RUN      ] PresetManagerTest.ListSkipsCorruptAndForeignFiles
+[       OK ] PresetManagerTest.ListSkipsCorruptAndForeignFiles (1 ms)
+[ RUN      ] PresetManagerTest.MovePersistsOrderWithinTheUserSection
+[       OK ] PresetManagerTest.MovePersistsOrderWithinTheUserSection (1 ms)
+[ RUN      ] PresetManagerTest.MoveShiftsByDeltaWithinTheSection
+[       OK ] PresetManagerTest.MoveShiftsByDeltaWithinTheSection (2 ms)
+[ RUN      ] PresetManagerTest.SanitizeFileStemIsValidEverywhere
+[       OK ] PresetManagerTest.SanitizeFileStemIsValidEverywhere (0 ms)
+[ RUN      ] PresetManagerTest.SaveUsesTheDisplayNameAsFilenameAndAUuidAsId
+[       OK ] PresetManagerTest.SaveUsesTheDisplayNameAsFilenameAndAUuidAsId (1 ms)
+[ RUN      ] PresetManagerTest.FilenameCollisionsGetANumericSuffix
+[       OK ] PresetManagerTest.FilenameCollisionsGetANumericSuffix (2 ms)
+[ RUN      ] PresetManagerTest.RenameRenamesTheFileAndKeepsTheId
+[Presets] Renamed file Old Name.t3kpreset -> New Name.t3kpreset
+[Presets] Renamed file New Name.t3kpreset -> Taken 2.t3kpreset
+[       OK ] PresetManagerTest.RenameRenamesTheFileAndKeepsTheId (2 ms)
+[ RUN      ] PresetManagerTest.LegacyUuidFilesKeepTheirIdAndMigrateOnWrite
+[Presets] Renamed file e40676ca883e4fc78fa7eb613f64d394.t3kpreset -> Vintage Crunch.t3kpreset
+[Presets] Renamed file f35ac7355ae24f1994a04476a959fe97.t3kpreset -> New Lead.t3kpreset
+[       OK ] PresetManagerTest.LegacyUuidFilesKeepTheirIdAndMigrateOnWrite (2 ms)
+[ RUN      ] PresetManagerTest.OrderSurvivesRenameBecauseIdsDo
+[Presets] Renamed file Gamma.t3kpreset -> Zulu.t3kpreset
+[       OK ] PresetManagerTest.OrderSurvivesRenameBecauseIdsDo (1 ms)
+[ RUN      ] PresetManagerTest.HandRenamedAndCopiedFilesStillWork
+[Presets] Duplicate preset id in Original copy.t3kpreset; listing it as user:Original copy
+[Presets] Duplicate preset id in Original copy.t3kpreset; listing it as user:Original copy
+[Presets] Duplicate preset id in Original copy.t3kpreset; listing it as user:Original copy
+[Presets] Duplicate preset id in Original copy.t3kpreset; listing it as user:Original copy
+[Presets] Renamed file Original copy.t3kpreset -> Second.t3kpreset
+[       OK ] PresetManagerTest.HandRenamedAndCopiedFilesStillWork (2 ms)
+[ RUN      ] PresetManagerTest.FactoryOverrideMatchesByInternalId
+[       OK ] PresetManagerTest.FactoryOverrideMatchesByInternalId (1 ms)
+[ RUN      ] PresetManagerTest.ListCacheTracksExternalChanges
+[       OK ] PresetManagerTest.ListCacheTracksExternalChanges (1 ms)
+[ RUN      ] PresetManagerTest.ListReadsOnlyTheHeaderOfV2Files
+[       OK ] PresetManagerTest.ListReadsOnlyTheHeaderOfV2Files (0 ms)
+[ RUN      ] PresetManagerTest.SaveWritesV2AndLegacyFilesUpgradeOnWrite
+[Presets] Renamed file 818b981bfd474709bf5eb04f02e78e34.t3kpreset -> Old Timer.t3kpreset
+[       OK ] PresetManagerTest.SaveWritesV2AndLegacyFilesUpgradeOnWrite (1 ms)
+[----------] 18 tests from PresetManagerTest (30 ms total)
+
+[----------] 2 tests from PresetFileTest
+[ RUN      ] PresetFileTest.WritesV2FramingAndReadsBothVersions
+[       OK ] PresetFileTest.WritesV2FramingAndReadsBothVersions (0 ms)
+[ RUN      ] PresetFileTest.WriteReplacesRatherThanAppends
+[       OK ] PresetFileTest.WriteReplacesRatherThanAppends (0 ms)
+[----------] 2 tests from PresetFileTest (1 ms total)
+
+[----------] 9 tests from PresetBackupTest
+[ RUN      ] PresetBackupTest.RoundTripPreservesDataAndOrderExcludesFactory
+[       OK ] PresetBackupTest.RoundTripPreservesDataAndOrderExcludesFactory (6 ms)
+[ RUN      ] PresetBackupTest.ImportKeepsExistingAndRepeatedImportsAreCopies
+[       OK ] PresetBackupTest.ImportKeepsExistingAndRepeatedImportsAreCopies (5 ms)
+[ RUN      ] PresetBackupTest.InvalidLaterPresetDoesNotImportEarlierOne
+[       OK ] PresetBackupTest.InvalidLaterPresetDoesNotImportEarlierOne (2 ms)
+[ RUN      ] PresetBackupTest.RejectsTraversalDuplicateEntriesAndUnsupportedVersion
+[       OK ] PresetBackupTest.RejectsTraversalDuplicateEntriesAndUnsupportedVersion (2 ms)
+[ RUN      ] PresetBackupTest.EmptyStoreAndCorruptUserFileDoNotProduceBackup
+[       OK ] PresetBackupTest.EmptyStoreAndCorruptUserFileDoNotProduceBackup (1 ms)
+[ RUN      ] PresetBackupTest.LegacyFileKeepsNameAndDataInBackup
+[       OK ] PresetBackupTest.LegacyFileKeepsNameAndDataInBackup (3 ms)
+[ RUN      ] PresetBackupTest.SinglePresetFileIsAddedAsACopy
+[       OK ] PresetBackupTest.SinglePresetFileIsAddedAsACopy (2 ms)
+[ RUN      ] PresetBackupTest.SeveralFilesAreAddedInOrderOrNotAtAll
+[       OK ] PresetBackupTest.SeveralFilesAreAddedInOrderOrNotAtAll (3 ms)
+[ RUN      ] PresetBackupTest.RejectsAFileThatIsNeitherAPresetNorABackup
+[       OK ] PresetBackupTest.RejectsAFileThatIsNeitherAPresetNorABackup (0 ms)
+[----------] 9 tests from PresetBackupTest (27 ms total)
+
+[----------] 15 tests from SpreadPreTest
+[ RUN      ] SpreadPreTest.MatchesDualMonoFedTheSameDouble
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] SpreadPreTest.MatchesDualMonoFedTheSameDouble (429 ms)
+[ RUN      ] SpreadPreTest.SpreadOffIsExactlyTheMonoRig
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] SpreadPreTest.SpreadOffIsExactlyTheMonoRig (312 ms)
+[ RUN      ] SpreadPreTest.CenterDetentStaysMono
+[       OK ] SpreadPreTest.CenterDetentStaysMono (179 ms)
+[ RUN      ] SpreadPreTest.NoPrecedenceTrim
+[       OK ] SpreadPreTest.NoPrecedenceTrim (165 ms)
+[ RUN      ] SpreadPreTest.PowerSwitchWarmsUpWithoutAMute
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] SpreadPreTest.PowerSwitchWarmsUpWithoutAMute (361 ms)
+[ RUN      ] SpreadPreTest.EngineVoicesFollowThePlacement
+[       OK ] SpreadPreTest.EngineVoicesFollowThePlacement (514 ms)
+[ RUN      ] SpreadPreTest.InertInDualMono
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] SpreadPreTest.InertInDualMono (458 ms)
+[ RUN      ] SpreadPreTest.InertWithStereoChains
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] SpreadPreTest.InertWithStereoChains (471 ms)
+[ RUN      ] SpreadPreTest.InertOnMonoRig
+[       OK ] SpreadPreTest.InertOnMonoRig (343 ms)
+[ RUN      ] SpreadPreTest.StereoIrKeepsItsImage
+[       OK ] SpreadPreTest.StereoIrKeepsItsImage (266 ms)
+[ RUN      ] SpreadPreTest.MeterReadsTheChainOutput
+[       OK ] SpreadPreTest.MeterReadsTheChainOutput (202 ms)
+[ RUN      ] SpreadPreTest.SnapshotWithoutThePropertyRestoresPost
+[       OK ] SpreadPreTest.SnapshotWithoutThePropertyRestoresPost (136 ms)
+[ RUN      ] SpreadPreTest.SurvivesStateSaveRestore
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] SpreadPreTest.SurvivesStateSaveRestore (402 ms)
+[ RUN      ] SpreadPreTest.UndoAndRedoCarryThePlacement
+[       OK ] SpreadPreTest.UndoAndRedoCarryThePlacement (455 ms)
+[ RUN      ] SpreadPreTest.PresetsCarryThePlacement
+[       OK ] SpreadPreTest.PresetsCarryThePlacement (359 ms)
+[----------] 15 tests from SpreadPreTest (5060 ms total)
+
+[----------] 11 tests from SpreadTest
+[ RUN      ] SpreadTest.CenterDetentIsExactlyDualMono
+[       OK ] SpreadTest.CenterDetentIsExactlyDualMono (4 ms)
+[ RUN      ] SpreadTest.OppositeSignsMirrorExactly
+[       OK ] SpreadTest.OppositeSignsMirrorExactly (4 ms)
+[ RUN      ] SpreadTest.LowBandStaysDualMono
+[       OK ] SpreadTest.LowBandStaysDualMono (2 ms)
+[ RUN      ] SpreadTest.CrossoverOffDoublesTheLows
+[       OK ] SpreadTest.CrossoverOffDoublesTheLows (2 ms)
+[ RUN      ] SpreadTest.CrossoverCutoffFollowsTheKnob
+[       OK ] SpreadTest.CrossoverCutoffFollowsTheKnob (4 ms)
+[ RUN      ] SpreadTest.DiffuseOffMakesTheLagAPureDelay
+[       OK ] SpreadTest.DiffuseOffMakesTheLagAPureDelay (2 ms)
+[ RUN      ] SpreadTest.WobbleAtZeroIsTimeInvariant
+[       OK ] SpreadTest.WobbleAtZeroIsTimeInvariant (6 ms)
+[ RUN      ] SpreadTest.WobblePowerOffIsTimeInvariant
+[       OK ] SpreadTest.WobblePowerOffIsTimeInvariant (5 ms)
+[ RUN      ] SpreadTest.CrossoverKnobDecodesTheLogMap
+[       OK ] SpreadTest.CrossoverKnobDecodesTheLogMap (0 ms)
+[ RUN      ] SpreadTest.WobbleAddsNoBroadbandFizz
+[       OK ] SpreadTest.WobbleAddsNoBroadbandFizz (11 ms)
+[ RUN      ] SpreadTest.HardSignFlipsNeverClick
+[       OK ] SpreadTest.HardSignFlipsNeverClick (1 ms)
+[----------] 11 tests from SpreadTest (45 ms total)
+
+[----------] 5 tests from StereoOffsetTest
+[ RUN      ] StereoOffsetTest.DelaysTheChosenSideByTheDialedMs
+[       OK ] StereoOffsetTest.DelaysTheChosenSideByTheDialedMs (1 ms)
+[ RUN      ] StereoOffsetTest.WobblePowerOffIsTimeInvariant
+[       OK ] StereoOffsetTest.WobblePowerOffIsTimeInvariant (4 ms)
+[ RUN      ] StereoOffsetTest.CrossoverKeepsLowsOutOfTheDeck
+[       OK ] StereoOffsetTest.CrossoverKeepsLowsOutOfTheDeck (2 ms)
+[ RUN      ] StereoOffsetTest.DiffusePreservesMagnitudeWithNoTrim
+[       OK ] StereoOffsetTest.DiffusePreservesMagnitudeWithNoTrim (1 ms)
+[ RUN      ] StereoOffsetTest.SideSwapWithDeckOnNeverClicks
+[       OK ] StereoOffsetTest.SideSwapWithDeckOnNeverClicks (3 ms)
+[----------] 5 tests from StereoOffsetTest (12 ms total)
+
+[----------] 5 tests from StateCacheTest
+[ RUN      ] StateCacheTest.SaveEmbedsOnlyModelsTheToneStillReferences
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] StateCacheTest.SaveEmbedsOnlyModelsTheToneStillReferences (248 ms)
+[ RUN      ] StateCacheTest.LocalTonePersistsItsFullModelListAndSwitchesOffline
+[       OK ] StateCacheTest.LocalTonePersistsItsFullModelListAndSwitchesOffline (176 ms)
+[ RUN      ] StateCacheTest.RestoreDoesNotSeedUnreferencedCacheEntries
+[       OK ] StateCacheTest.RestoreDoesNotSeedUnreferencedCacheEntries (161 ms)
+[ RUN      ] StateCacheTest.ActiveModelMissingFromToneJsonLoadsFromEmbeddedCache
+[Processor] releaseResources() called
+[Processor] Destructor called
+[       OK ] StateCacheTest.ActiveModelMissingFromToneJsonLoadsFromEmbeddedCache (276 ms)
+[ RUN      ] StateCacheTest.CachedBytesThatFailToLoadAreDroppedSoRetryRefetches
+[       OK ] StateCacheTest.CachedBytesThatFailToLoadAreDroppedSoRetryRefetches (139 ms)
+[----------] 5 tests from StateCacheTest (1003 ms total)
+
+[----------] 2 tests from SwapFadeTest
+[ RUN      ] SwapFadeTest.LiveIrModelSwitchNeverExposesDryInput
+[       OK ] SwapFadeTest.LiveIrModelSwitchNeverExposesDryInput (182 ms)
+[ RUN      ] SwapFadeTest.UndoRestoreHoldsChainMuteUntilModelsReload
+[       OK ] SwapFadeTest.UndoRestoreHoldsChainMuteUntilModelsReload (1078 ms)
+[----------] 2 tests from SwapFadeTest (1260 ms total)
+
+[----------] 3 tests from ToneRefreshTest
+[ RUN      ] ToneRefreshTest.UpdatesMetadataAcrossLanesAndPreservesStoredModels
+[       OK ] ToneRefreshTest.UpdatesMetadataAcrossLanesAndPreservesStoredModels (153 ms)
+[ RUN      ] ToneRefreshTest.IdenticalPayloadIsANoOp
+[       OK ] ToneRefreshTest.IdenticalPayloadIsANoOp (155 ms)
+[ RUN      ] ToneRefreshTest.MismatchedInvalidAndLocalPayloadsNoOp
+[       OK ] ToneRefreshTest.MismatchedInvalidAndLocalPayloadsNoOp (155 ms)
+[----------] 3 tests from ToneRefreshTest (465 ms total)
+
+[----------] 4 tests from TunerMuteTest
+[ RUN      ] TunerMuteTest.MutedWhileTunerOpenSilencesOutput
+[       OK ] TunerMuteTest.MutedWhileTunerOpenSilencesOutput (32 ms)
+[ RUN      ] TunerMuteTest.MuteHasNoEffectWhileTunerClosed
+[       OK ] TunerMuteTest.MuteHasNoEffectWhileTunerClosed (27 ms)
+[ RUN      ] TunerMuteTest.ClosingTunerClearsMute
+[       OK ] TunerMuteTest.ClosingTunerClearsMute (27 ms)
+[ RUN      ] TunerMuteTest.RePrepareWhileMutedStaysSilent
+[       OK ] TunerMuteTest.RePrepareWhileMutedStaysSilent (25 ms)
+[----------] 4 tests from TunerMuteTest (112 ms total)
+
+[----------] 5 tests from TunerDetectorTest
+[ RUN      ] TunerDetectorTest.DetectsGuitarStringPitches
+[       OK ] TunerDetectorTest.DetectsGuitarStringPitches (107 ms)
+[ RUN      ] TunerDetectorTest.DetectsBassStringPitches
+[       OK ] TunerDetectorTest.DetectsBassStringPitches (136 ms)
+[ RUN      ] TunerDetectorTest.BassWithWeakFundamentalAvoidsOctaveError
+[       OK ] TunerDetectorTest.BassWithWeakFundamentalAvoidsOctaveError (38 ms)
+[ RUN      ] TunerDetectorTest.DetectsBassLowEAtHighSampleRates
+[       OK ] TunerDetectorTest.DetectsBassLowEAtHighSampleRates (33 ms)
+[ RUN      ] TunerDetectorTest.SilenceAndNoiseReportNoPitch
+[       OK ] TunerDetectorTest.SilenceAndNoiseReportNoPitch (67 ms)
+[----------] 5 tests from TunerDetectorTest (382 ms total)
+
+[----------] 7 tests from RtWorkerPoolTest
+[ RUN      ] RtWorkerPoolTest.RunsEveryJobExactlyOnce
+[       OK ] RtWorkerPoolTest.RunsEveryJobExactlyOnce (90 ms)
+[ RUN      ] RtWorkerPoolTest.RunsInlineWithoutWorkers
+[       OK ] RtWorkerPoolTest.RunsInlineWithoutWorkers (0 ms)
+[ RUN      ] RtWorkerPoolTest.JobsRunOnWorkerThreads
+[       OK ] RtWorkerPoolTest.JobsRunOnWorkerThreads (0 ms)
+[ RUN      ] RtWorkerPoolTest.NestedForkJoinRunsEveryLeaf
+[       OK ] RtWorkerPoolTest.NestedForkJoinRunsEveryLeaf (16 ms)
+[ RUN      ] RtWorkerPoolTest.RegistryOverflowFallsBackInline
+[       OK ] RtWorkerPoolTest.RegistryOverflowFallsBackInline (2 ms)
+[ RUN      ] RtWorkerPoolTest.ConcurrentForksFromTwoThreads
+[       OK ] RtWorkerPoolTest.ConcurrentForksFromTwoThreads (9 ms)
+[ RUN      ] RtWorkerPoolTest.SurvivesStartStopChurn
+[       OK ] RtWorkerPoolTest.SurvivesStartStopChurn (15 ms)
+[----------] 7 tests from RtWorkerPoolTest (134 ms total)
+
+[----------] 16 tests from Models/NamEngineTest
+[ RUN      ] Models/NamEngineTest.LoadsAndProducesAmpedAudio/AmpCab
+[       OK ] Models/NamEngineTest.LoadsAndProducesAmpedAudio/AmpCab (2 ms)
+[ RUN      ] Models/NamEngineTest.LoadsAndProducesAmpedAudio/AmpHead
+[       OK ] Models/NamEngineTest.LoadsAndProducesAmpedAudio/AmpHead (2 ms)
+[ RUN      ] Models/NamEngineTest.SlicedProcessingMatchesOneShot/AmpCab
+[       OK ] Models/NamEngineTest.SlicedProcessingMatchesOneShot/AmpCab (7 ms)
+[ RUN      ] Models/NamEngineTest.SlicedProcessingMatchesOneShot/AmpHead
+[       OK ] Models/NamEngineTest.SlicedProcessingMatchesOneShot/AmpHead (7 ms)
+[ RUN      ] Models/NamEngineTest.PhaseInterleaveMatchesManualPhaseReference/AmpCab
+[       OK ] Models/NamEngineTest.PhaseInterleaveMatchesManualPhaseReference/AmpCab (10 ms)
+[ RUN      ] Models/NamEngineTest.PhaseInterleaveMatchesManualPhaseReference/AmpHead
+[       OK ] Models/NamEngineTest.PhaseInterleaveMatchesManualPhaseReference/AmpHead (11 ms)
+[ RUN      ] Models/NamEngineTest.PhaseForkMatchesSerialBitExact/AmpCab
+[       OK ] Models/NamEngineTest.PhaseForkMatchesSerialBitExact/AmpCab (44 ms)
+[ RUN      ] Models/NamEngineTest.PhaseForkMatchesSerialBitExact/AmpHead
+[       OK ] Models/NamEngineTest.PhaseForkMatchesSerialBitExact/AmpHead (45 ms)
+[ RUN      ] Models/NamEngineTest.DualMonoVoicesProcessChannelsIndependently/AmpCab
+[       OK ] Models/NamEngineTest.DualMonoVoicesProcessChannelsIndependently/AmpCab (12 ms)
+[ RUN      ] Models/NamEngineTest.DualMonoVoicesProcessChannelsIndependently/AmpHead
+[       OK ] Models/NamEngineTest.DualMonoVoicesProcessChannelsIndependently/AmpHead (12 ms)
+[ RUN      ] Models/NamEngineTest.DualMonoEngineFallsBackToFanOut/AmpCab
+[       OK ] Models/NamEngineTest.DualMonoEngineFallsBackToFanOut/AmpCab (13 ms)
+[ RUN      ] Models/NamEngineTest.DualMonoEngineFallsBackToFanOut/AmpHead
+[       OK ] Models/NamEngineTest.DualMonoEngineFallsBackToFanOut/AmpHead (13 ms)
+[ RUN      ] Models/NamEngineTest.WarmingVoiceCatchesUpUnheard/AmpCab
+[       OK ] Models/NamEngineTest.WarmingVoiceCatchesUpUnheard/AmpCab (18 ms)
+[ RUN      ] Models/NamEngineTest.WarmingVoiceCatchesUpUnheard/AmpHead
+[       OK ] Models/NamEngineTest.WarmingVoiceCatchesUpUnheard/AmpHead (18 ms)
+[ RUN      ] Models/NamEngineTest.DualMonoForkMatchesSerialBitExact/AmpCab
+[       OK ] Models/NamEngineTest.DualMonoForkMatchesSerialBitExact/AmpCab (84 ms)
+[ RUN      ] Models/NamEngineTest.DualMonoForkMatchesSerialBitExact/AmpHead
+[       OK ] Models/NamEngineTest.DualMonoForkMatchesSerialBitExact/AmpHead (86 ms)
+[----------] 16 tests from Models/NamEngineTest (390 ms total)
+
+[----------] Global test environment tear-down
+[==========] 376 tests from 50 test suites ran. (86905 ms total)
+[  PASSED  ] 376 tests.

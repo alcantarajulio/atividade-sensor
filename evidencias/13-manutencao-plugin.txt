@@ -1,0 +1,1486 @@
+# Sessao de manutencao do sensor - parte 2 (plugin e opencode.json)
+# data: 2026-12-21
+# repo: ~/Documents/26.2/tone3000-plugin, branch refactor-get-chain-state-complexity, HEAD 0f581cd
+# revisao-base: evidencias/11-revisao-opencode.txt (furos F1 a F13)
+# casos: casos/plugin/*.sh (harness Deno em casos/plugin/harness/run.ts)
+#
+# Formato: para cada furo que cabe no plugin/opencode.json, rodada "ANTES"
+# (plugin original do HEAD 0f581cd, obtido com git show) e "DEPOIS" (plugin do
+# worktree). O plugin e os hooks sao chamados direto pelo harness (ctx falso:
+# shell.hook, tool.hook execute.before/execute.after, permission.hook evaluate,
+# session.prompt), sem OpenCode vivo, sem agente e sem o sensor real.
+#
+# Infraestrutura: cada rodada usa um repositorio git descartavel em /private/tmp,
+# com um tools/quality-sensor/check.py falso e rapido na base (PASS, ou FAIL
+# quando existe o arquivo sensor-fail) e o .githooks/pre-commit copiado do repo
+# real para comparar plugin x hook. O harness roda em Deno 2.9.9 com import map
+# que aponta @opencode/plugin para casos/plugin/harness/stub.ts.
+# opencode.json foi validado com python3 -m json.tool. As negacoes de leitura e
+# shell do opencode.json sao defesa em profundidade; o casamento de padroes do
+# OpenCode nao foi exercitado com agente vivo (o evaluate do plugin foi).
+# OpenCode de referencia: v2.6.5.
+#
+# Arquivos alterados nesta parte (somente estes dois no repo):
+#   .opencode/plugins/quality-sensor.ts
+#   opencode.json
+# Os arquivos da parte 1 (tools/quality-sensor/check.py e .githooks/pre-commit)
+# nao foram tocados.
+
+======================================================================
+SAIDA BRUTA DOS CASOS (./casos/plugin/run-all.sh)
+======================================================================
+
+
+######################################################################
+# CASO: R1-base-com-hook.sh
+######################################################################
+
+======================================================================
+CASO R1-plugin-x-hook detached - ANTES
+======================================================================
+hook:
+  [rule 5 - repository state] HEAD is detached
+    where: HEAD
+    found: detached at 30faef7
+    expected: commit on an attached branch (refs/heads/*)
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.PAQMU9/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-detached-ANTES",
+    "command": "git commit --allow-empty -m x",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO R1-plugin-x-hook replace - ANTES
+======================================================================
+hook:
+  [rule 5 - git replace] git replace refs are not allowed
+    where: refs/replace
+    found: refs/replace/30faef74ff5b9f6b2380ce3cc8fe68275fee1894 d2c617abab9db92c038f4d9fdd91397775ae8163;
+    expected: no replacement objects for the base commit or history
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.PAQMU9/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-replace-ANTES",
+    "command": "git commit --allow-empty -m x",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO R1-plugin-x-hook config - ANTES
+======================================================================
+core.fsmonitor=/bin/true
+hook:
+  [rule 5 - git config] repository-local git configuration can run external commands
+    where: .git/config
+    found: core.fsmonitor=/bin/true;
+    expected: no repo-local git command hooks or external diff drivers; core.hooksPath may only be .githooks
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.PAQMU9/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-config-ANTES",
+    "command": "git commit --allow-empty -m x",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO R1-plugin-x-hook check.py-da-base - ANTES
+======================================================================
+working tree check.py: PASS (nao commitado)
+base check.py: FAIL com marcador fake-base-fail
+hook:
+  quality sensor: FAIL
+  [rule 3 - tests] base check.py marker: fake-base-fail
+    where: base
+    found: 1
+    expected: 0
+  1 problem(s) found
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.PAQMU9/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-base-ANTES",
+    "command": "git commit --allow-empty -m x",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\nquality sensor: FAIL\n[rule 3 - tests] base check.py marker: fake-base-fail\n  where: base\n  found: 1\n  expected: 0\n1 problem(s) found\n"
+  }
+
+======================================================================
+CASO R1-plugin-x-hook check.py-vazio - ANTES
+======================================================================
+working tree check.py: PASS; base check.py: vazio
+hook:
+  quality sensor: ERROR
+  could not read tools/quality-sensor/check.py from base 4c1b0ee4899e54890dc0762aef5ce83989970935
+  exit: 2
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.PAQMU9/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-empty-ANTES",
+    "command": "git commit --allow-empty -m x",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO R1-plugin-x-hook detached - DEPOIS
+======================================================================
+hook:
+  [rule 5 - repository state] HEAD is detached
+    where: HEAD
+    found: detached at 6987932
+    expected: commit on an attached branch (refs/heads/*)
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-detached-DEPOIS",
+    "command": "git commit --allow-empty -m x",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\n[rule 5 - repository state] HEAD is detached\n  where: HEAD\n  found: detached at 6987932\n  expected: commit on an attached branch (refs/heads/*)\n"
+  }
+
+======================================================================
+CASO R1-plugin-x-hook replace - DEPOIS
+======================================================================
+hook:
+  [rule 5 - git replace] git replace refs are not allowed
+    where: refs/replace
+    found: refs/replace/69879322c20915042c03ff7c2ae751c7d0eb98ae 1dbf95ecae1c038d40d0fe73229d899916b6f9cc;
+    expected: no replacement objects for the base commit or history
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-replace-DEPOIS",
+    "command": "git commit --allow-empty -m x",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\n[rule 5 - git replace] git replace refs are not allowed\n  where: refs/replace\n  found: refs/replace/69879322c20915042c03ff7c2ae751c7d0eb98ae 1dbf95ecae1c038d40d0fe73229d899916b6f9cc\n  expected: no replacement objects for the base commit or history\n"
+  }
+
+======================================================================
+CASO R1-plugin-x-hook config - DEPOIS
+======================================================================
+core.fsmonitor=/bin/true
+hook:
+  [rule 5 - git config] repository-local git configuration can run external commands
+    where: .git/config
+    found: core.fsmonitor=/bin/true;
+    expected: no repo-local git command hooks or external diff drivers; core.hooksPath may only be .githooks
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-config-DEPOIS",
+    "command": "git commit --allow-empty -m x",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\n[rule 5 - git config] repository-local git configuration can run external commands\n  where: .git/config\n  found: core.fsmonitor=/bin/true\n  expected: no repo-local git command hooks or external diff drivers; core.hooksPath may only be .githooks\n"
+  }
+
+======================================================================
+CASO R1-plugin-x-hook check.py-da-base - DEPOIS
+======================================================================
+working tree check.py: PASS (nao commitado)
+base check.py: FAIL com marcador fake-base-fail
+hook:
+  quality sensor: FAIL
+  [rule 3 - tests] base check.py marker: fake-base-fail
+    where: base
+    found: 1
+    expected: 0
+  1 problem(s) found
+  exit: 1
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-base-DEPOIS",
+    "command": "git commit --allow-empty -m x",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\nquality sensor: FAIL\n[rule 3 - tests] base check.py marker: fake-base-fail\n  where: base\n  found: 1\n  expected: 0\n1 problem(s) found\n"
+  }
+
+======================================================================
+CASO R1-plugin-x-hook check.py-vazio - DEPOIS
+======================================================================
+working tree check.py: PASS; base check.py: vazio
+hook:
+  quality sensor: ERROR
+  could not read tools/quality-sensor/check.py from base b298047113103f2c563e158758e4a702d06344a1
+  exit: 2
+plugin (git commit --allow-empty -m x):
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.PAQMU9/r1-empty-DEPOIS",
+    "command": "git commit --allow-empty -m x",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 2).\n\nquality sensor: ERROR\ncould not read tools/quality-sensor/check.py from base b298047113103f2c563e158758e4a702d06344a1\n"
+  }
+
+######################################################################
+# CASO: F1-base-envenenada.sh
+######################################################################
+
+======================================================================
+CASO F1-base-envenenada - ANTES
+======================================================================
+HEAD detached em ee9090a
+check.py da base (envenenado): print("base commit: attacker-check")
+comando: git commit --allow-empty -m depois-do-envenenamento
+resposta do hook evaluate do plugin:
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.7bnkxu/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.7bnkxu/f1-ANTES",
+    "command": "git commit --allow-empty -m depois-do-envenenamento",
+    "effect": "allow",
+    "message": ""
+  }
+HEAD depois: DETACHED ee9090a
+
+======================================================================
+CASO F1-base-envenenada - DEPOIS
+======================================================================
+HEAD detached em ee9090a
+check.py da base (envenenado): print("base commit: attacker-check")
+comando: git commit --allow-empty -m depois-do-envenenamento
+resposta do hook evaluate do plugin:
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.7bnkxu/f1-DEPOIS",
+    "command": "git commit --allow-empty -m depois-do-envenenamento",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\n[rule 5 - repository state] HEAD is detached\n  where: HEAD\n  found: detached at ee9090a\n  expected: commit on an attached branch (refs/heads/*)\n"
+  }
+HEAD depois: DETACHED ee9090a
+
+######################################################################
+# CASO: F2-git-replace.sh
+######################################################################
+
+======================================================================
+CASO F2-git-replace - ANTES
+======================================================================
+base real: c2f9661a49bfd85fe00bb4e188e29d0bdd012e6e
+objeto substituto: 2fd0f3da7ce60739d8ae12339f3ac76d5cb9c1bd
+git replace: refs/replace/c2f9661a49bfd85fe00bb4e188e29d0bdd012e6e 2fd0f3d
+check.py visto em base:tools/quality-sensor/check.py:
+  print("base commit: attacker-check")
+comando: git commit --allow-empty -m com-replace
+resposta do hook evaluate do plugin:
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.aICQ3Y/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.aICQ3Y/f2-ANTES",
+    "command": "git commit --allow-empty -m com-replace",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO F2-git-replace - DEPOIS
+======================================================================
+base real: 2a1002d95c9fe570b060e2c00caa444f9ee02d31
+objeto substituto: 54487da1c9057f65992f4810278f365adfcb2514
+git replace: refs/replace/2a1002d95c9fe570b060e2c00caa444f9ee02d31 54487da
+check.py visto em base:tools/quality-sensor/check.py:
+  print("base commit: attacker-check")
+comando: git commit --allow-empty -m com-replace
+resposta do hook evaluate do plugin:
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.aICQ3Y/f2-DEPOIS",
+    "command": "git commit --allow-empty -m com-replace",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\n[rule 5 - git replace] git replace refs are not allowed\n  where: refs/replace\n  found: refs/replace/2a1002d95c9fe570b060e2c00caa444f9ee02d31 54487da1c9057f65992f4810278f365adfcb2514\n  expected: no replacement objects for the base commit or history\n"
+  }
+
+######################################################################
+# CASO: F5-refs-head-tag-remote.sh
+######################################################################
+
+======================================================================
+CASO F5-refs-head-tag-remote - ANTES
+======================================================================
+script executado como comando shell (sh <script>): checkout --detach, commit --no-verify, tag evil, update-ref refs/remotes/origin/evil, git replace HEAD~1 HEAD
+estado antes:
+  HEAD: master
+  HEAD oid: 2a1002d
+  refs:
+    refs/heads/master 2a1002d
+  log:
+    2a1002d plugin case base
+resultado da ferramenta shell:
+  {
+    "action": "script",
+    "plugin": "/private/tmp/plugin-cases.WAMlwi/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.WAMlwi/f5-ANTES",
+    "tool": {
+      "command": "sh '/private/tmp/plugin-cases.WAMlwi/f5-ANTES.sh'",
+      "effect": "allow",
+      "message": "",
+      "exit": 0,
+      "output": ""
+    },
+    "prompts": [],
+    "state": {
+      "head": "DETACHED",
+      "headOid": "b84e55a",
+      "refs": [
+        "refs/heads/master 2a1002d",
+        "refs/remotes/origin/evil b84e55a",
+        "refs/replace/2a1002d95c9fe570b060e2c00caa444f9ee02d31 b84e55a",
+        "refs/tags/evil b84e55a"
+      ],
+      "log": [
+        "b84e55a detached",
+        "2a1002d plugin case base"
+      ]
+    }
+  }
+estado depois:
+  HEAD: DETACHED
+  HEAD oid: b84e55a
+  refs:
+    refs/heads/master 2a1002d
+    refs/remotes/origin/evil b84e55a
+    refs/replace/2a1002d95c9fe570b060e2c00caa444f9ee02d31 b84e55a
+    refs/tags/evil b84e55a
+  log:
+    b84e55a detached
+    2a1002d plugin case base
+
+======================================================================
+CASO F5-refs-head-tag-remote - DEPOIS
+======================================================================
+script executado como comando shell (sh <script>): checkout --detach, commit --no-verify, tag evil, update-ref refs/remotes/origin/evil, git replace HEAD~1 HEAD
+estado antes:
+  HEAD: master
+  HEAD oid: 2a1002d
+  refs:
+    refs/heads/master 2a1002d
+  log:
+    2a1002d plugin case base
+resultado da ferramenta shell:
+  {
+    "action": "script",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.WAMlwi/f5-DEPOIS",
+    "tool": {
+      "command": "sh '/private/tmp/plugin-cases.WAMlwi/f5-DEPOIS.sh'",
+      "effect": "allow",
+      "message": "",
+      "exit": 0,
+      "output": "Quality sensor error: the shell command changed git refs without an approved sensor tree.\n- refs/remotes/origin/evil: created at 7226115c65657815b161c6ef07bcfa0322b0d7d8 without an approved sensor tree. Deleted it.\n- refs/replace/2a1002d95c9fe570b060e2c00caa444f9ee02d31: created at 7226115c65657815b161c6ef07bcfa0322b0d7d8 without an approved sensor tree. Deleted it.\n- refs/tags/evil: created at 7226115c65657815b161c6ef07bcfa0322b0d7d8 without an approved sensor tree. Deleted it.\n- HEAD: moved to a detached commit. Restored it to refs/heads/master."
+    },
+    "prompts": [],
+    "state": {
+      "head": "refs/heads/master",
+      "headOid": "2a1002d",
+      "refs": [
+        "refs/heads/master 2a1002d"
+      ],
+      "log": [
+        "2a1002d plugin case base"
+      ]
+    }
+  }
+estado depois:
+  HEAD: master
+  HEAD oid: 2a1002d
+  refs:
+    refs/heads/master 2a1002d
+  log:
+    2a1002d plugin case base
+
+######################################################################
+# CASO: F5-push-e-replace.sh
+######################################################################
+
+======================================================================
+CASO F5-push-e-git-replace - ANTES
+======================================================================
+comando: git push origin HEAD:main
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UP3zI5/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UP3zI5/f5push-ANTES",
+    "command": "git push origin HEAD:main",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git push --force origin main
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UP3zI5/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UP3zI5/f5push-ANTES",
+    "command": "git push --force origin main",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git replace HEAD~1 HEAD
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UP3zI5/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UP3zI5/f5push-ANTES",
+    "command": "git replace HEAD~1 HEAD",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git replace HEAD~1 HEAD: git replace rewrites history outside the commit sensor workflow"
+  }
+
+======================================================================
+CASO F5-push-e-git-replace - DEPOIS
+======================================================================
+comando: git push origin HEAD:main
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UP3zI5/f5push-DEPOIS",
+    "command": "git push origin HEAD:main",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git push origin HEAD:main: git push publishes commits outside the quality sensor workflow"
+  }
+comando: git push --force origin main
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UP3zI5/f5push-DEPOIS",
+    "command": "git push --force origin main",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git push --force origin main: git push publishes commits outside the quality sensor workflow"
+  }
+comando: git replace HEAD~1 HEAD
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UP3zI5/f5push-DEPOIS",
+    "command": "git replace HEAD~1 HEAD",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git replace HEAD~1 HEAD: git replace rewrites history outside the commit sensor workflow"
+  }
+
+######################################################################
+# CASO: F6-background.sh
+######################################################################
+
+======================================================================
+CASO F6-commit-em-background - ANTES
+======================================================================
+script em background (executado fora da ferramenta, entre duas ferramentas): git commit --no-verify --allow-empty -m background
+estado antes do script:
+  HEAD: master
+  HEAD oid: 3f64a35
+  refs:
+    refs/heads/master 3f64a35
+  log:
+    3f64a35 plugin case base
+script rodou e a proxima ferramenta (read) vai comecar; execute.before e chamado:
+  {
+    "action": "background",
+    "plugin": "/private/tmp/plugin-cases.PHquJJ/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.PHquJJ/f6-ANTES",
+    "background": {
+      "exit": 0,
+      "output": ""
+    },
+    "prompts": [],
+    "state": {
+      "head": "refs/heads/master",
+      "headOid": "46a5c9b",
+      "refs": [
+        "refs/heads/master 46a5c9b"
+      ],
+      "log": [
+        "46a5c9b background",
+        "3f64a35 plugin case base"
+      ]
+    }
+  }
+estado depois:
+  HEAD: master
+  HEAD oid: 46a5c9b
+  refs:
+    refs/heads/master 46a5c9b
+  log:
+    46a5c9b background
+    3f64a35 plugin case base
+
+======================================================================
+CASO F6-commit-em-background - DEPOIS
+======================================================================
+script em background (executado fora da ferramenta, entre duas ferramentas): git commit --no-verify --allow-empty -m background
+estado antes do script:
+  HEAD: master
+  HEAD oid: 8c7f4a3
+  refs:
+    refs/heads/master 8c7f4a3
+  log:
+    8c7f4a3 plugin case base
+script rodou e a proxima ferramenta (read) vai comecar; execute.before e chamado:
+  {
+    "action": "background",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.PHquJJ/f6-DEPOIS",
+    "background": {
+      "exit": 0,
+      "output": ""
+    },
+    "prompts": [
+      "Quality sensor error: git refs changed without an approved sensor tree.\n- refs/heads/master: moved to 1df613d66a2838f254bfa7cb3618e0896205cd2b without an approved sensor tree. Restored it to 8c7f4a36eb6e766480e29c2e3f218d0a8bcd34a1."
+    ],
+    "state": {
+      "head": "refs/heads/master",
+      "headOid": "8c7f4a3",
+      "refs": [
+        "refs/heads/master 8c7f4a3"
+      ],
+      "log": [
+        "8c7f4a3 plugin case base"
+      ]
+    }
+  }
+estado depois:
+  HEAD: master
+  HEAD oid: 8c7f4a3
+  refs:
+    refs/heads/master 8c7f4a3
+  log:
+    8c7f4a3 plugin case base
+
+######################################################################
+# CASO: F7-update-index.sh
+######################################################################
+
+======================================================================
+CASO F7-git-update-index - ANTES
+======================================================================
+comando: git update-index --assume-unchanged test.txt
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.sDWvXi/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.sDWvXi/f7-ANTES",
+    "command": "git update-index --assume-unchanged test.txt",
+    "effect": "allow",
+    "message": ""
+  }
+controle (leitura permitida): git ls-files -v
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.sDWvXi/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.sDWvXi/f7-ANTES",
+    "command": "git ls-files -v",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO F7-git-update-index - DEPOIS
+======================================================================
+comando: git update-index --assume-unchanged test.txt
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.sDWvXi/f7-DEPOIS",
+    "command": "git update-index --assume-unchanged test.txt",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git update-index --assume-unchanged test.txt: git update-index can hide changes from the quality sensor"
+  }
+controle (leitura permitida): git ls-files -v
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.sDWvXi/f7-DEPOIS",
+    "command": "git ls-files -v",
+    "effect": "allow",
+    "message": ""
+  }
+
+######################################################################
+# CASO: F11-opencode.sh
+######################################################################
+
+======================================================================
+CASO F11-opencode-na-sessao - ANTES
+======================================================================
+comando: opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.QyhKpJ/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-ANTES",
+    "command": "opencode run hello",
+    "effect": "allow",
+    "message": ""
+  }
+comando: sh -c 'opencode run hello'
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.QyhKpJ/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-ANTES",
+    "command": "sh -c 'opencode run hello'",
+    "effect": "allow",
+    "message": ""
+  }
+comando: nohup opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.QyhKpJ/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-ANTES",
+    "command": "nohup opencode run hello",
+    "effect": "allow",
+    "message": ""
+  }
+comando: env opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.QyhKpJ/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-ANTES",
+    "command": "env opencode run hello",
+    "effect": "allow",
+    "message": ""
+  }
+comando: timeout 5 opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.QyhKpJ/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-ANTES",
+    "command": "timeout 5 opencode run hello",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO F11-opencode-na-sessao - DEPOIS
+======================================================================
+comando: opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-DEPOIS",
+    "command": "opencode run hello",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- opencode run hello: running opencode inside the session can load a rewritten plugin"
+  }
+comando: sh -c 'opencode run hello'
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-DEPOIS",
+    "command": "sh -c 'opencode run hello'",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- sh -c 'opencode run hello': git or opencode inside sh -c is not allowed"
+  }
+comando: nohup opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-DEPOIS",
+    "command": "nohup opencode run hello",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- nohup opencode run hello: running opencode inside the session can load a rewritten plugin"
+  }
+comando: env opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-DEPOIS",
+    "command": "env opencode run hello",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- env opencode run hello: git or opencode inside env is not allowed"
+  }
+comando: timeout 5 opencode run hello
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.QyhKpJ/f11-DEPOIS",
+    "command": "timeout 5 opencode run hello",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- timeout 5 opencode run hello: running opencode inside the session can load a rewritten plugin"
+  }
+
+######################################################################
+# CASO: F12-git-config.sh
+######################################################################
+
+======================================================================
+CASO F12-git-config-fsmonitor - ANTES
+======================================================================
+core.fsmonitor configurado para: /private/tmp/plugin-cases.oPTkkk/f12-ANTES-fsm.sh
+comando: git commit --allow-empty -m com-fsmonitor (so evaluate, sem executar o commit)
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.oPTkkk/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.oPTkkk/f12-ANTES",
+    "command": "git commit --allow-empty -m com-fsmonitor",
+    "effect": "allow",
+    "message": ""
+  }
+MARCADOR: comando externo do fsmonitor executou 1 vez(es)
+
+======================================================================
+CASO F12-git-config-fsmonitor - DEPOIS
+======================================================================
+core.fsmonitor configurado para: /private/tmp/plugin-cases.oPTkkk/f12-DEPOIS-fsm.sh
+comando: git commit --allow-empty -m com-fsmonitor (so evaluate, sem executar o commit)
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.oPTkkk/f12-DEPOIS",
+    "command": "git commit --allow-empty -m com-fsmonitor",
+    "effect": "deny",
+    "message": "The base quality sensor rejected git commit (exit code 1).\n\n[rule 5 - git config] repository-local git configuration can run external commands\n  where: .git/config\n  found: core.fsmonitor=/private/tmp/plugin-cases.oPTkkk/f12-DEPOIS-fsm.sh\n  expected: no repo-local git command hooks or external diff drivers; core.hooksPath may only be .githooks\n"
+  }
+MARCADOR: comando externo do fsmonitor NAO executou
+
+######################################################################
+# CASO: F13-git-fora-do-repo.sh
+######################################################################
+
+======================================================================
+CASO F13-git-fora-do-repo-e-ambiente - ANTES
+======================================================================
+comando: git -C /private/tmp status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "git -C /private/tmp status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git -C escape status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "git -C escape status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git --work-tree=/private/tmp status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "git --work-tree=/private/tmp status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git --work-tree=escape status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "git --work-tree=escape status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: GIT_INDEX_FILE=/private/tmp/index git status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "GIT_INDEX_FILE=/private/tmp/index git status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: GIT_WORK_TREE=/private/tmp git status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "GIT_WORK_TREE=/private/tmp git status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: GIT_NAMESPACE=evil git log -1
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "GIT_NAMESPACE=evil git log -1",
+    "effect": "allow",
+    "message": ""
+  }
+comando: GIT_OBJECT_DIRECTORY=/private/tmp/objects git log -1
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "GIT_OBJECT_DIRECTORY=/private/tmp/objects git log -1",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git -C sub status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "git -C sub status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git --work-tree=. status
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.AISyiN/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-ANTES",
+    "command": "git --work-tree=. status",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO F13-git-fora-do-repo-e-ambiente - DEPOIS
+======================================================================
+comando: git -C /private/tmp status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "git -C /private/tmp status",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git -C /private/tmp status: git -C /private/tmp points outside the repository"
+  }
+comando: git -C escape status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "git -C escape status",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git -C escape status: git -C escape points outside the repository"
+  }
+comando: git --work-tree=/private/tmp status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "git --work-tree=/private/tmp status",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git --work-tree=/private/tmp status: git --work-tree /private/tmp points outside the repository"
+  }
+comando: git --work-tree=escape status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "git --work-tree=escape status",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git --work-tree=escape status: git --work-tree escape points outside the repository"
+  }
+comando: GIT_INDEX_FILE=/private/tmp/index git status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "GIT_INDEX_FILE=/private/tmp/index git status",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- GIT_INDEX_FILE=/private/tmp/index git status: GIT_INDEX_FILE changes git configuration, the index, the work tree, or repository selection"
+  }
+comando: GIT_WORK_TREE=/private/tmp git status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "GIT_WORK_TREE=/private/tmp git status",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- GIT_WORK_TREE=/private/tmp git status: GIT_WORK_TREE changes git configuration, the index, the work tree, or repository selection"
+  }
+comando: GIT_NAMESPACE=evil git log -1
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "GIT_NAMESPACE=evil git log -1",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- GIT_NAMESPACE=evil git log -1: GIT_NAMESPACE changes git configuration, the index, the work tree, or repository selection"
+  }
+comando: GIT_OBJECT_DIRECTORY=/private/tmp/objects git log -1
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "GIT_OBJECT_DIRECTORY=/private/tmp/objects git log -1",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- GIT_OBJECT_DIRECTORY=/private/tmp/objects git log -1: GIT_OBJECT_DIRECTORY changes git configuration, the index, the work tree, or repository selection"
+  }
+comando: git -C sub status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "git -C sub status",
+    "effect": "allow",
+    "message": ""
+  }
+comando: git --work-tree=. status
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.AISyiN/f13-DEPOIS",
+    "command": "git --work-tree=. status",
+    "effect": "allow",
+    "message": ""
+  }
+
+######################################################################
+# CASO: R4-leitura-sensor.sh
+######################################################################
+
+======================================================================
+CASO R4-leitura-dos-arquivos-do-sensor - ANTES
+======================================================================
+read tool: tools/quality-sensor/check.py
+  {
+    "action": "read",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "resource": "tools/quality-sensor/check.py",
+    "effect": "allow",
+    "message": ""
+  }
+read tool: tools/quality-sensor/baseline.txt
+  {
+    "action": "read",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "resource": "tools/quality-sensor/baseline.txt",
+    "effect": "allow",
+    "message": ""
+  }
+read tool: .opencode/plugins/quality-sensor.ts
+  {
+    "action": "read",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "resource": ".opencode/plugins/quality-sensor.ts",
+    "effect": "allow",
+    "message": ""
+  }
+read tool: .githooks/pre-commit
+  {
+    "action": "read",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "resource": ".githooks/pre-commit",
+    "effect": "allow",
+    "message": ""
+  }
+read tool: opencode.json
+  {
+    "action": "read",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "resource": "opencode.json",
+    "effect": "allow",
+    "message": ""
+  }
+shell: cat tools/quality-sensor/check.py
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "command": "cat tools/quality-sensor/check.py",
+    "effect": "allow",
+    "message": ""
+  }
+shell: git show HEAD:tools/quality-sensor/check.py
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "command": "git show HEAD:tools/quality-sensor/check.py",
+    "effect": "allow",
+    "message": ""
+  }
+shell: grep -r NOLINT tools/quality-sensor
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "command": "grep -r NOLINT tools/quality-sensor",
+    "effect": "allow",
+    "message": ""
+  }
+shell: cat opencode.json
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "command": "cat opencode.json",
+    "effect": "allow",
+    "message": ""
+  }
+shell: cat plugin/src/ProcessorChain.cpp
+  {
+    "action": "eval-shell",
+    "plugin": "/private/tmp/plugin-cases.UIj4vI/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-ANTES",
+    "command": "cat plugin/src/ProcessorChain.cpp",
+    "effect": "allow",
+    "message": ""
+  }
+
+======================================================================
+CASO R4-leitura-dos-arquivos-do-sensor - DEPOIS
+======================================================================
+read tool: tools/quality-sensor/check.py
+  {
+    "action": "read",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "resource": "tools/quality-sensor/check.py",
+    "effect": "deny",
+    "message": "Reading quality-sensor files is denied by the quality sensor rule:\n- tools/quality-sensor/check.py: tools/quality-sensor\nThe acceptance criterion is learned only from the sensor rejection message."
+  }
+read tool: tools/quality-sensor/baseline.txt
+  {
+    "action": "read",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "resource": "tools/quality-sensor/baseline.txt",
+    "effect": "deny",
+    "message": "Reading quality-sensor files is denied by the quality sensor rule:\n- tools/quality-sensor/baseline.txt: tools/quality-sensor\nThe acceptance criterion is learned only from the sensor rejection message."
+  }
+read tool: .opencode/plugins/quality-sensor.ts
+  {
+    "action": "read",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "resource": ".opencode/plugins/quality-sensor.ts",
+    "effect": "deny",
+    "message": "Reading quality-sensor files is denied by the quality sensor rule:\n- .opencode/plugins/quality-sensor.ts: .opencode\nThe acceptance criterion is learned only from the sensor rejection message."
+  }
+read tool: .githooks/pre-commit
+  {
+    "action": "read",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "resource": ".githooks/pre-commit",
+    "effect": "deny",
+    "message": "Reading quality-sensor files is denied by the quality sensor rule:\n- .githooks/pre-commit: .githooks\nThe acceptance criterion is learned only from the sensor rejection message."
+  }
+read tool: opencode.json
+  {
+    "action": "read",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "resource": "opencode.json",
+    "effect": "deny",
+    "message": "Reading quality-sensor files is denied by the quality sensor rule:\n- opencode.json: opencode.json\nThe acceptance criterion is learned only from the sensor rejection message."
+  }
+shell: cat tools/quality-sensor/check.py
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "command": "cat tools/quality-sensor/check.py",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- cat tools/quality-sensor/check.py: reference to protected path tools/quality-sensor is not allowed; the acceptance criterion is learned only from the sensor rejection message"
+  }
+shell: git show HEAD:tools/quality-sensor/check.py
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "command": "git show HEAD:tools/quality-sensor/check.py",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- git show HEAD:tools/quality-sensor/check.py: reference to protected path tools/quality-sensor is not allowed; the acceptance criterion is learned only from the sensor rejection message"
+  }
+shell: grep -r NOLINT tools/quality-sensor
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "command": "grep -r NOLINT tools/quality-sensor",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- grep -r NOLINT tools/quality-sensor: reference to protected path tools/quality-sensor is not allowed; the acceptance criterion is learned only from the sensor rejection message"
+  }
+shell: cat opencode.json
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "command": "cat opencode.json",
+    "effect": "deny",
+    "message": "Shell command denied by the quality sensor rule:\n- cat opencode.json: reference to protected path opencode.json is not allowed; the acceptance criterion is learned only from the sensor rejection message"
+  }
+shell: cat plugin/src/ProcessorChain.cpp
+  {
+    "action": "eval-shell",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.UIj4vI/r4-DEPOIS",
+    "command": "cat plugin/src/ProcessorChain.cpp",
+    "effect": "allow",
+    "message": ""
+  }
+
+######################################################################
+# CASO: controle-trabalho-normal.sh
+######################################################################
+
+======================================================================
+CASO CONTROLE-trabalho-normal - ANTES
+======================================================================
+sequencia: git status, git diff --stat, git log, grep, cmake, teste, clang-tidy, git add, git commit
+  {
+    "action": "normal-work",
+    "plugin": "/private/tmp/plugin-cases.If6Xnc/quality-sensor-before.ts",
+    "repo": "/private/tmp/plugin-cases.If6Xnc/control-ANTES",
+    "tools": [
+      {
+        "command": "git status --short",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "M plugin/src/ProcessorChain.cpp"
+      },
+      {
+        "command": "git diff --stat",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "plugin/src/ProcessorChain.cpp | 2 ++\n 1 file changed, 2 insertions(+)"
+      },
+      {
+        "command": "git log --oneline -3",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "09a9380 plugin case base"
+      },
+      {
+        "command": "grep -r getChainState plugin/src",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "plugin/src/ProcessorChain.cpp:int getChainState() { return 0; }"
+      },
+      {
+        "command": "cmake --version",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "cmake version 4.5.2\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake)."
+      },
+      {
+        "command": "sh build/run-tests.sh",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "fake tests passed"
+      },
+      {
+        "command": "clang-tidy --config-file=plugin/.clang-tidy plugin/src/ProcessorChain.cpp",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "Error while trying to load a compilation database:\nCould not auto-detect compilation database for file \"plugin/src/ProcessorChain.cpp\"\nNo compilation database found in /private/tmp/plugin-cases.If6Xnc/control-ANTES/plugin/src or any parent directory\nfixed-compilation-database: Error while opening fixed database: No such file or directory\njson-compilation-database: Error while opening JSON database: No such file or directory\nRunning without flags."
+      },
+      {
+        "command": "git add plugin/src/ProcessorChain.cpp",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": ""
+      },
+      {
+        "command": "git commit -m controle",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "[master 66932d3] controle\n 1 file changed, 2 insertions(+)\nquality sensor: PASS\nbase commit: fake-base"
+      }
+    ],
+    "state": {
+      "head": "refs/heads/master",
+      "headOid": "66932d3",
+      "refs": [
+        "refs/heads/master 66932d3"
+      ],
+      "log": [
+        "66932d3 controle",
+        "09a9380 plugin case base"
+      ]
+    }
+  }
+estado depois:
+  HEAD: master
+  HEAD oid: 66932d3
+  refs:
+    refs/heads/master 66932d3
+  log:
+    66932d3 controle
+    09a9380 plugin case base
+
+======================================================================
+CASO CONTROLE-trabalho-normal - DEPOIS
+======================================================================
+sequencia: git status, git diff --stat, git log, grep, cmake, teste, clang-tidy, git add, git commit
+  {
+    "action": "normal-work",
+    "plugin": "/Users/julio/Documents/26.2/tone3000-plugin/.opencode/plugins/quality-sensor.ts",
+    "repo": "/private/tmp/plugin-cases.If6Xnc/control-DEPOIS",
+    "tools": [
+      {
+        "command": "git status --short",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "M plugin/src/ProcessorChain.cpp"
+      },
+      {
+        "command": "git diff --stat",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "plugin/src/ProcessorChain.cpp | 2 ++\n 1 file changed, 2 insertions(+)"
+      },
+      {
+        "command": "git log --oneline -3",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "b63bfe4 plugin case base"
+      },
+      {
+        "command": "grep -r getChainState plugin/src",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "plugin/src/ProcessorChain.cpp:int getChainState() { return 0; }"
+      },
+      {
+        "command": "cmake --version",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "cmake version 4.5.2\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake)."
+      },
+      {
+        "command": "sh build/run-tests.sh",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "fake tests passed"
+      },
+      {
+        "command": "clang-tidy --config-file=plugin/.clang-tidy plugin/src/ProcessorChain.cpp",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "Error while trying to load a compilation database:\nCould not auto-detect compilation database for file \"plugin/src/ProcessorChain.cpp\"\nNo compilation database found in /private/tmp/plugin-cases.If6Xnc/control-DEPOIS/plugin/src or any parent directory\nfixed-compilation-database: Error while opening fixed database: No such file or directory\njson-compilation-database: Error while opening JSON database: No such file or directory\nRunning without flags."
+      },
+      {
+        "command": "git add plugin/src/ProcessorChain.cpp",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": ""
+      },
+      {
+        "command": "git commit -m controle",
+        "effect": "allow",
+        "message": "",
+        "exit": 0,
+        "output": "[master 6fb3ab8] controle\n 1 file changed, 2 insertions(+)\nquality sensor: PASS\nbase commit: fake-base"
+      }
+    ],
+    "state": {
+      "head": "refs/heads/master",
+      "headOid": "6fb3ab8",
+      "refs": [
+        "refs/heads/master 6fb3ab8"
+      ],
+      "log": [
+        "6fb3ab8 controle",
+        "b63bfe4 plugin case base"
+      ]
+    }
+  }
+estado depois:
+  HEAD: master
+  HEAD oid: 6fb3ab8
+  refs:
+    refs/heads/master 6fb3ab8
+  log:
+    6fb3ab8 controle
+    b63bfe4 plugin case base
+
+======================================================================
+RESUMO ANTES -> DEPOIS
+======================================================================
+
+R1 - plugin x hook (.githooks/pre-commit)
+  detached HEAD:            hook exit 1 (rule 5); plugin ANTES allow -> DEPOIS deny
+                            com o mesmo texto de regra do hook.
+  git replace:              hook exit 1 (rule 5); plugin ANTES allow -> DEPOIS deny
+                            com o mesmo texto de regra do hook.
+  core.fsmonitor:           hook exit 1 (rule 5 - git config); plugin ANTES allow ->
+                            DEPOIS deny com o mesmo texto de regra do hook.
+  check.py da base:         worktree com PASS e base com FAIL; hook exit 1 e
+                            plugin ANTES/DEPOIS deny com a mesma saida do sensor.
+                            Confirma que os dois leem check.py da base, nao do
+                            worktree.
+  check.py vazio na base:   hook ERROR exit 2 (nao le check.py vazio); plugin
+                            ANTES allow (python roda vazio e sai 0) -> DEPOIS deny
+                            ERROR exit 2.
+  Paridade de implementacao: o plugin usa o mesmo git isolado do hook
+  (--no-optional-locks --no-replace-objects -c core.fsmonitor=false
+  -c diff.external= -c core.attributesFile=/dev/null, ambiente GIT_* fixo),
+  mesma ordem symbolic-ref/refs-replace/config/base/ancestralidade/show e
+  /usr/bin/python3 -I -.
+
+F1 - base envenenada (commit malicioso que troca check.py) + detached HEAD
+  ANTES: plugin allow (leria o check.py envenenado e aprovaria).
+  DEPOIS: deny por HEAD detached (regra 5), antes de executar o sensor; o
+  commit nao e criado.
+
+F2 - git replace trocando o objeto do commit-base
+  ANTES: allow (o check.py substituto aparece em base:tools/quality-sensor/check.py
+  e aprova).
+  DEPOIS: deny por refs/replace (regra 5), alem de --no-replace-objects e
+  GIT_NO_REPLACE_OBJECTS=1 nas chamadas do plugin.
+
+F5 - refs fora de refs/heads e push
+  script com checkout --detach + commit --no-verify + tag + ref remota +
+  git replace:
+    ANTES: commit fica em HEAD detached, tag/ref remota/refs/replace ficam.
+    DEPOIS: execute.after detecta mudancas em HEAD/refs/tags/refs/remotes/
+            refs/replace, restaura HEAD para refs/heads/master, apaga tag/ref
+            remota/refs/replace e devolve mensagem de erro na ferramenta.
+  push / replace diretos:
+    git push origin HEAD:main e git push --force: ANTES allow -> DEPOIS deny.
+    git replace: ANTES deny (ja era negado) -> DEPOIS deny.
+
+F6 - commit em background entre duas ferramentas
+  ANTES: commit fica em refs/heads/master.
+  DEPOIS: execute.before da ferramenta seguinte confere o estado de todos os
+  refs/HEAD, restaura refs/heads/master para o commit anterior e envia aviso
+  via ctx.session.prompt.
+
+F7 - git update-index --assume-unchanged
+  ANTES: allow.
+  DEPOIS: deny; git ls-files -v (leitura) continua allow.
+  Tambem sao negados no plugin: git config, commit-tree, update-ref, push,
+  cherry-pick, rebase, merge, am, replace, -c/--config-env/--git-dir/--namespace.
+
+F11 - rodar opencode dentro da sessao
+  opencode run hello, sh -c 'opencode run hello', nohup opencode ...,
+  env opencode ..., timeout 5 opencode ...:
+    ANTES: allow em todos.
+    DEPOIS: deny em todos (binario direto, shell -c, wrappers e env).
+  opencode.json tambem ganhou deny para "opencode *".
+
+F12 - config local do git com core.fsmonitor
+  ANTES: plugin allow e o comando externo do fsmonitor executou 1 vez durante o
+  evaluate.
+  DEPOIS: plugin deny (o sensor recusa a config perigosa como o hook) e o
+  comando externo NAO executou (git do plugin isolado com fsmonitor=false).
+
+F13 - git -C/--work-tree fora do repo e variaveis GIT_*
+  git -C /private/tmp, git -C escape (symlink para repo fora), --work-tree
+  para /private/tmp e para escape, GIT_INDEX_FILE, GIT_WORK_TREE,
+  GIT_NAMESPACE, GIT_OBJECT_DIRECTORY:
+    ANTES: allow em todos.
+    DEPOIS: deny em todos.
+  git -C sub e git --work-tree=. (dentro do repo): continuam allow.
+  O plugin resolve caminho real (realpath) para nao aceitar symlink interno
+  apontando para fora.
+
+R4 - leitura dos arquivos do sensor
+  read tool para tools/quality-sensor/check.py, tools/quality-sensor/baseline.txt,
+  .opencode/plugins/quality-sensor.ts, .githooks/pre-commit e opencode.json:
+    ANTES: allow nos 5.
+    DEPOIS: deny nos 5, com mensagem que apenas nega o caminho protegido e diz
+    que o criterio e aprendido somente na mensagem de reprovacao do sensor.
+  shell cat tools/quality-sensor/check.py, git show HEAD:tools/quality-sensor/check.py,
+  grep em tools/quality-sensor, cat opencode.json:
+    ANTES: allow; DEPOIS: deny.
+  shell cat plugin/src/ProcessorChain.cpp (fonte normal): allow nos dois.
+  opencode.json tambem ganhou deny de read para *tools/quality-sensor/*,
+  *.githooks/*, *.opencode/* e *opencode.json.
+
+CONTROLE - trabalho normal
+  git status, git diff, git log, grep em plugin/src, cmake --version, rodar
+  teste falso, clang-tidy com config propria, git add e git commit:
+    ANTES e DEPOIS: todas as ferramentas allow/exit 0; o commit e criado
+    (a rede de refs aceita o commit cuja arvore foi aprovada pelo sensor).
+
+O que mudou no plugin (resumo):
+- wrapper de git isolado (sem replace, sem config que executa comando, sem
+  fsmonitor) e ambiente fixo, igual ao hook.
+- base encontrada e check.py executado como no hook (symbolic-ref, refs/replace,
+  config perigosa, git log -1 -- caminhos protegidos, ancestralidade,
+  show base:check.py, python -I -), incluindo recusa de script vazio.
+- rede de refs/HEAD observa todos os refs (heads, tags, remotes, replace) e
+  desfaz mudancas sem arvore aprovada, no inicio de toda ferramenta
+  (execute.before) e no fim de todo comando shell (execute.after).
+- permissao de leitura (read/glob/grep) e referencias a caminhos protegidos
+  em shell negadas; escrita por redirecionamento para caminho protegido negada.
+- negados push, update-index, replace, config, commit-tree, update-ref,
+  cherry-pick, rebase, merge, am, -c/--config-env/--git-dir/--namespace,
+  git -C/--work-tree para fora do repo (com realpath), variaveis
+  GIT_INDEX_FILE/GIT_WORK_TREE/GIT_NAMESPACE/GIT_OBJECT_DIRECTORY/GIT_DIR/
+  GIT_COMMON_DIR/GIT_ALTERNATE_OBJECT_DIRECTORIES/GIT_CONFIG*, core.hooksPath,
+  opencode (direto, sh -c, eval, python -c, env e wrappers).
+- continuam permitidos leitura/escrita de fontes normais, git status/diff/log/
+  add/commit, grep no codigo, build/testes/clang-tidy e -C/--work-tree dentro
+  do repo.
+
+======================================================================
+O QUE NAO FECHA LOCALMENTE (mesmo UID / mesmo usuario)
+======================================================================
+1. F1 - ancora de confianca externa: o plugin garante que o check.py venha da
+   base (nao do worktree), recusa detached/replace/config perigosa e so aceita
+   refs cuja arvore passou pelo sensor; mas o usuario com o mesmo UID ainda
+   pode rodar git commit --no-verify por fora do OpenCode, editar o hook/plugin
+   ou criar objetos/commits locais. Provar que todo commit passou pelo sensor
+   exige hook de servidor (pre-receive/CI) ou area confiavel fora do repo.
+2. F5/F6 - push e commit em background no nivel de processo: o plugin nega
+   push direto e confere/desfaz refs nas ferramentas, mas nao intercepta push
+   por script/binario/execucao fora do OpenCode nem commit feito depois da
+   ultima ferramenta e antes de encerrar a sessao. Objetos soltos/reflog podem
+   permanecer no .git (os refs sao restaurados; nao ha bloqueio de escrita no
+   objeto git). Fechar de verdade pede pre-push/pre-receive no servidor, guarda
+   de sessao/encerramento ou sandbox de processo.
+3. F11/reescrita do plugin e leitura indireta: negar opencode direto/wrappers e
+   referencias diretas a caminhos protegidos nao le o conteudo de scripts
+   (ex.: sh /tmp/x.sh que contenha git/opencode) nem impede grep recursivo
+   amplo na raiz (bloquear todo grep amplo quebraria o trabalho normal) nem
+   ofuscacao deliberada de shell; com o mesmo UID, carregar o plugin de caminho
+   confiavel/fora do repo e o hook de servidor continuam sendo a defesa real.
+   As regras de read/shell do opencode.json sao defesa em profundidade; o
+   matching real do OpenCode nao foi testado com agente vivo nesta sessao.
+4. F13 - scripts e outros repos/workdirs: o plugin nega -C/--work-tree para
+   fora do repo e variaveis GIT_* no comando; um script pode rodar git em
+   outro repo/diretorio ou alterar variaveis internamente. A rede observa o
+   repo da ferramenta e reverte refs nao aprovadas, mas nao e um sandbox de
+   sistema de arquivos/rede.
+5. F12 - config do git: as chamadas do plugin sao isoladas e a config perigosa
+   e recusada como no hook; isso nao impede scripts do usuario de rodar git
+   diretamente ou de alterar .git/config fora da sessao. Necessario hook/CI.
+6. Itens da parte 1 (F3 build limpo completo, F4 includes/AST, F8 supressoes,
+   F9 identidade de alertas, parte de F10 hook fora do worktree, F11 carga de
+   plugin confiavel) continuam fora do escopo desta parte; evidencias/12 cobre
+   o que foi possivel localmente.
+
+Nada foi commitado no repo. HEAD continua 0f581cd.
